@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo noupdate="0">
+
+    <!-- LIST VIEW -->
+    <record id="view_timetable_list" model="ir.ui.view">
+        <field name="name">school.timetable.list</field>
+        <field name="model">school.timetable</field>
+        <field name="type">list</field>
+        <field name="arch" type="xml">
+            <list string="Class Timetable"
+                  default_order="day,start_time">
+
+                <field name="class_id"/>
+                <field name="faculty_id"/>
+                <field name="subject_id"/>
+                <field name="day"/>
+                <field name="start_time"/>
+                <field name="end_time"/>
+
+            </list>
+        </field>
+    </record>
+
+    <!-- FORM VIEW -->
+    <record id="view_timetable_form" model="ir.ui.view">
+        <field name="name">school.timetable.form</field>
+        <field name="model">school.timetable</field>
+        <field name="type">form</field>
+        <field name="arch" type="xml">
+            <form string="Timetable">
+                <header>
+                    <button name="action_create_attendance"
+                            type="object"
+                            string="Create Attendance"
+                            class="btn-secondary"/>
+
+                    <button name="action_open_qr_scanner"
+                            type="object"
+                            icon="fa-camera"
+                            string="Scan Attendance"
+                            class="btn-primary"/>
+                </header>
+
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="class_id"/>
+                            <field name="faculty_id"/>
+                            <field name="subject_id"/>
+                            <field name="day"/>
+                        </group>
+
+                        <group>
+                            <field name="start_time"/>
+                            <field name="end_time"/>
+                            <field name="is_proxy"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- PIVOT VIEW (Best Table Structure View) -->
+    <record id="view_timetable_pivot" model="ir.ui.view">
+        <field name="name">school.timetable.pivot</field>
+        <field name="model">school.timetable</field>
+        <field name="arch" type="xml">
+            <pivot string="Timetable Analysis">
+                <field name="class_id" type="row"/>
+                <field name="day" type="row"/>
+                <field name="start_time" type="col"/>
+            </pivot>
+        </field>
+    </record>
+
+    <!-- ACTION -->
+    <record id="action_timetable" model="ir.actions.act_window">
+        <field name="name">Timetable</field>
+        <field name="res_model">school.timetable</field>
+        <field name="view_mode">list,form,pivot</field>
+    </record>
+
+    <record id="action_qr_scanner" model="ir.actions.client">
+        <field name="name">QR Scanner</field>
+        <field name="tag">qr_scanner_action</field>
+    </record>
+
+    <!-- CALENDAR CLIENT ACTION -->
+    <record id="action_timetable_calendar" model="ir.actions.client">
+        <field name="name">Timetable</field>
+        <field name="tag">timetable_calendar_view</field>
+    </record>
+
+    <!-- SERVER ACTION -->
+    <record id="server_action_generate_timetable" model="ir.actions.server">
+        <field name="name">Generate Timetable</field>
+        <field name="model_id" ref="model_school_timetable"/>
+        <field name="binding_model_id" ref="model_school_timetable"/>
+        <field name="binding_type">action</field>
+        <field name="state">code</field>
+        <field name="code">
+            action = model.action_generate_timetable()
+        </field>
+    </record>
+
+    <record id="server_action_generate_2month_attendance" model="ir.actions.server">
+        <field name="name">Generate All Semester Attendance</field>
+        <field name="model_id" ref="model_school_timetable"/>
+        <field name="binding_model_id" ref="model_school_timetable"/>
+        <field name="binding_type">action</field>
+        <field name="state">code</field>
+        <field name="code">
+            action = model.action_generate_last_two_month_attendance()
+        </field>
+    </record>
+
+    <record id="server_action_regenerate_qr" model="ir.actions.server">
+        <field name="name">Regenerate QR</field>
+        <field name="model_id" ref="model_school_timetable"/>
+        <field name="binding_model_id" ref="model_school_timetable"/>
+        <field name="binding_type">action</field>
+        <field name="state">code</field>
+        <field name="code">
+    action = records.action_regenerate_qr()
+        </field>
+    </record>
+</odoo>

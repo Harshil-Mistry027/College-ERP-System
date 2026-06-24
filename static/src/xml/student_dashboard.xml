@@ -1,0 +1,213 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<t t-name="student_dashboard_template">
+<div class="erp-dashboard">
+
+    <!-- TITLE HEADER -->
+    <div class="dash-titlebar">
+        <i class="fa fa-graduation-cap dash-title-icon"/>
+        <span class="dash-title-text">College ERP — Student Attendance Dashboard</span>
+    </div>
+
+    <!-- FILTER BAR -->
+    <div class="dash-filterbar">
+        <select class="dash-select" t-on-change="filterDepartment">
+            <option value="">All Departments</option>
+            <t t-foreach="state.departments" t-as="d" t-key="d.id">
+                <option t-att-value="d.id"><t t-esc="d.name"/></option>
+            </t>
+        </select>
+        <select class="dash-select" t-on-change="filterClass">
+            <option value="">All Classes</option>
+            <t t-foreach="state.classes" t-as="c" t-key="c.id">
+                <option t-att-value="c.id"><t t-esc="c.name"/></option>
+            </t>
+        </select>
+        <select class="dash-select" t-on-change="filterSubject">
+            <option value="" t-att-selected="!state.subject_id">All Subjects</option>
+            <t t-foreach="state.subjects" t-as="s" t-key="s.id">
+                <option t-att-value="s.id"
+                        t-att-selected="state.subject_id == s.id">
+                    <t t-esc="s.name"/>
+                </option>
+            </t>
+        </select>
+        <select class="dash-select" t-on-change="filterSemester">
+            <option value="">All Semesters</option>
+            <option value="1">Semester 1</option>
+            <option value="2">Semester 2</option>
+            <option value="3">Semester 3</option>
+            <option value="4">Semester 4</option>
+            <option value="5">Semester 5</option>
+            <option value="6">Semester 6</option>
+            <option value="7">Semester 7</option>
+            <option value="8">Semester 8</option>
+        </select>
+        <div class="dash-search-wrap">
+            <i class="fa fa-search dash-search-icon"/>
+            <input type="text" id="student_search_input"
+                class="dash-select dash-search-input"
+                placeholder="Search student name..."
+                t-on-input="filterStudentName"
+                t-on-focus="showSuggestions"
+                t-on-blur="hideSuggestions"
+                autocomplete="off"/>
+        </div>
+    </div>
+
+    <!-- SUGGESTIONS OVERLAY -->
+    <div id="student_suggestions"
+         style="display:none; position:fixed; background:#fff;
+                border:1px solid #d1d5db; border-radius:8px;
+                box-shadow:0 8px 24px rgba(0,0,0,0.18); z-index:99999;
+                max-height:240px; overflow-y:auto; min-width:220px;">
+        <t t-foreach="state.suggestions" t-as="sug" t-key="sug.id">
+            <div t-on-mousedown="(ev) => this.selectSuggestion(ev, sug.name)"
+                 style="padding:9px 14px; cursor:pointer; font-size:13px;
+                        border-bottom:1px solid #f3f4f6; color:#374151;
+                        display:flex; justify-content:space-between; align-items:center;">
+                <span><i class="fa fa-user" style="margin-right:7px; color:#6366f1;"/><t t-esc="sug.name"/></span>
+                <span style="font-size:11px; color:#9ca3af; margin-left:12px;"><t t-esc="sug.class_name"/></span>
+            </div>
+        </t>
+        <t t-if="state.suggestion_loading">
+            <div style="padding:12px; font-size:13px; color:#9ca3af; text-align:center;">
+                <i class="fa fa-spinner fa-spin"/> Loading...
+            </div>
+        </t>
+        <t t-if="!state.suggestion_loading and state.show_no_results">
+            <div style="padding:12px; font-size:13px; color:#9ca3af; text-align:center;">
+                <i class="fa fa-search" style="margin-right:5px;"/>No students found
+            </div>
+        </t>
+    </div>
+
+    <!-- MAIN GRID -->
+    <div class="dash-grid">
+
+        <!-- LEFT KPI COLUMN -->
+        <div class="dash-kpi-col">
+
+            <!-- Total Students → navigates to Students list -->
+            <div class="kpi-block kpi-blue kpi-clickable" t-on-click="onClickStudents">
+                <div class="kpi-icon-wrap"><i class="fa fa-users"/></div>
+                <div class="kpi-info">
+                    <div class="kpi-val"><t t-esc="state.total_students"/></div>
+                    <div class="kpi-lbl">Total Students</div>
+                </div>
+                <i class="fa fa-arrow-right kpi-arrow"/>
+            </div>
+
+            <!-- Present KPI: "Total Present" for single student, "Avg Present / Student" for multiple -->
+            <div class="kpi-block kpi-green kpi-clickable" t-on-click="onClickPresent">
+                <div class="kpi-icon-wrap"><i class="fa fa-check-circle"/></div>
+                <div class="kpi-info">
+                    <div class="kpi-val"><t t-esc="state.total_present"/></div>
+                    <div class="kpi-lbl">
+                        <t t-if="state.kpi_mode === 'count'">Total Present</t>
+                        <t t-else="">Avg Present / Student</t>
+                    </div>
+                </div>
+                <i class="fa fa-arrow-right kpi-arrow"/>
+            </div>
+
+            <!-- Lectures KPI: "Total Lectures" for single student, "Avg Lectures / Student" for multiple -->
+            <div class="kpi-block kpi-red kpi-clickable" t-on-click="onClickAbsent">
+                <div class="kpi-icon-wrap"><i class="fa fa-book"/></div>
+                <div class="kpi-info">
+                    <div class="kpi-val"><t t-esc="state.total_lectures"/></div>
+                    <div class="kpi-lbl">
+                        <t t-if="state.kpi_mode === 'count'">Total Lectures</t>
+                        <t t-else="">Avg Lectures / Student</t>
+                    </div>
+                </div>
+                <i class="fa fa-arrow-right kpi-arrow"/>
+            </div>
+
+            <!-- Attendance % → navigates to all attendance lines -->
+            <div class="kpi-block kpi-orange kpi-clickable" t-on-click="onClickAttendancePct">
+                <div class="kpi-icon-wrap"><i class="fa fa-pie-chart"/></div>
+                <div class="kpi-info">
+                    <div class="kpi-val"><t t-esc="state.attendance_percent"/>%</div>
+                    <div class="kpi-lbl">Attendance %</div>
+                </div>
+                <i class="fa fa-arrow-right kpi-arrow"/>
+            </div>
+
+        </div>
+
+        <!-- CENTER CHARTS COLUMN -->
+        <div class="dash-center-col">
+            <div class="dash-charts-row">
+                <div class="dash-card">
+                    <div class="dash-card-title">Department Attendance</div>
+                    <canvas id="department_chart"/>
+                </div>
+                <div class="dash-card">
+                    <div class="dash-card-title">Monthly Attendance Trend</div>
+                    <canvas id="monthly_chart"/>
+                </div>
+            </div>
+            <div class="dash-charts-row">
+                <div class="dash-card">
+                    <div class="dash-card-title">Results</div>
+                    <canvas id="student_chart"/>
+                </div>
+                <div class="dash-card">
+                    <div class="dash-card-title">Subject Wise</div>
+                    <canvas id="subject_chart"/>
+                </div>
+                <div class="dash-card">
+                    <div class="dash-card-title">Weekly Pattern</div>
+                    <canvas id="heatmap_chart"/>
+                </div>
+            </div>
+        </div>
+
+        <!-- RIGHT KPI COLUMN -->
+        <div class="dash-kpi-col">
+
+            <!-- Total Faculty → navigates to Faculty list -->
+            <div class="kpi-block kpi-purple kpi-clickable" t-on-click="onClickFaculty">
+                <div class="kpi-icon-wrap"><i class="fa fa-user-tie"/></div>
+                <div class="kpi-info">
+                    <div class="kpi-val"><t t-esc="state.total_faculty"/></div>
+                    <div class="kpi-lbl">Total Faculty</div>
+                </div>
+                <i class="fa fa-arrow-right kpi-arrow"/>
+            </div>
+
+            <!-- Total Classes → navigates to Classes list -->
+            <div class="kpi-block kpi-teal kpi-clickable" t-on-click="onClickClasses">
+                <div class="kpi-icon-wrap"><i class="fa fa-building"/></div>
+                <div class="kpi-info">
+                    <div class="kpi-val"><t t-esc="state.total_classes"/></div>
+                    <div class="kpi-lbl">Total Classes</div>
+                </div>
+                <i class="fa fa-arrow-right kpi-arrow"/>
+            </div>
+
+            <!-- Total Subjects → navigates to Subjects list -->
+            <div class="kpi-block kpi-pink kpi-clickable" t-on-click="onClickSubjects">
+                <div class="kpi-icon-wrap"><i class="fa fa-book"/></div>
+                <div class="kpi-info">
+                    <div class="kpi-val"><t t-esc="state.total_subjects"/></div>
+                    <div class="kpi-lbl">Total Subjects</div>
+                </div>
+                <i class="fa fa-arrow-right kpi-arrow"/>
+            </div>
+
+            <!-- Departments → navigates to Departments list -->
+            <div class="kpi-block kpi-olive kpi-clickable" t-on-click="onClickDepartments">
+                <div class="kpi-icon-wrap"><i class="fa fa-sitemap"/></div>
+                <div class="kpi-info">
+                    <div class="kpi-val"><t t-esc="state.total_departments"/></div>
+                    <div class="kpi-lbl">Departments</div>
+                </div>
+                <i class="fa fa-arrow-right kpi-arrow"/>
+            </div>
+
+        </div>
+
+    </div>
+</div>
+</t>

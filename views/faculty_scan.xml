@@ -1,0 +1,223 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo noupdate="0">
+
+    <template id="faculty_scan_attendance">
+
+        <t t-call="web.layout">
+
+            <div class="container text-center" style="margin-top:40px;">
+
+                <h1 style="margin-bottom:30px;text-align:center;width:100%;font-size:36px;font-weight:bold;">
+                    Faculty Attendance Scanner
+                </h1>
+
+                <!-- Scanner Camera -->
+                <div style="position:relative;width:600px;height:400px;margin:auto;border:3px solid #6c63ff;border-radius:12px;overflow:hidden;">
+
+                    <div id="preview"
+                         style="width:100%;height:100%;">
+                    </div>
+
+                    <!-- SCAN LINE -->
+                    <div class="scan-line"></div>
+
+                </div>
+
+                <!-- Result Message -->
+                <h2 id="scan_result"
+                    style="
+                    margin-top:25px;
+                    font-weight:bold;
+                    font-size:22px;
+                    text-align:center;
+                    width:100%;
+                    ">
+                </h2>
+
+                <!-- FACULTY POPUP -->
+                <div id="faculty_popup"
+                     style="
+                     display:none;
+                     position:fixed;
+                     top:50%;
+                     left:50%;
+                     transform:translate(-50%,-50%);
+                     background:white;
+                     padding:25px;
+                     border-radius:10px;
+                     box-shadow:0 0 20px rgba(0,0,0,0.2);
+                     text-align:center;
+                     z-index:9999;
+                     ">
+
+                    <img id="faculty_photo"
+                         src=""
+                         style="width:100px;height:100px;border-radius:50%;margin-bottom:10px;"/>
+
+                    <h3 id="faculty_name"></h3>
+
+                </div>
+
+                <!-- CHANGED: placeholder updated from "Scan Barcode" to "Scan QR Code" -->
+                <div style="text-align:center;margin-top:10px;">
+                    <input type="text"
+                           id="barcode_input"
+                           placeholder="Scan QR Code"
+                           style="padding:12px;width:300px;text-align:center;border:1px solid #ccc;border-radius:8px;font-size:16px;"/>
+                </div>
+
+            </div>
+
+            <style>
+
+                .scan-line {
+                    position: absolute;
+                    width: 100%;
+                    height: 3px;
+                    background: red;
+                    top: 0;
+                    animation: scanMove 2s linear infinite;
+                }
+
+                @keyframes scanMove {
+                    0% {
+                        top: 0;
+                    }
+                    50% {
+                        top: 200px;
+                    }
+                    100% {
+                        top: 0;
+                    }
+                }
+
+            </style>
+
+            <!-- QR Scanner Library -->
+            <script src="https://unpkg.com/html5-qrcode@2.3.8"></script>
+
+            <script>
+
+            document.addEventListener("DOMContentLoaded", function () {
+
+                const result = document.getElementById("scan_result");
+                const html5QrCode = new Html5Qrcode("preview");
+
+                function playBeep(){
+                    const audio = new Audio("https://actions.google.com/sounds/v1/cartoon/clang_and_wobble.ogg");
+                    audio.play();
+                }
+
+                function showFacultyPopup(name){
+
+                    const popup = document.getElementById("faculty_popup");
+                    const facultyName = document.getElementById("faculty_name");
+
+                    facultyName.innerHTML = name;
+
+                    popup.style.display = "block";
+
+                    setTimeout(function(){
+                        popup.style.display = "none";
+                    },2000);
+
+                }
+
+                function startScanner(){
+
+                    html5QrCode.start(
+                        { facingMode: "environment" },
+                        {
+                            fps: 15,
+                            qrbox: { width: 250, height: 250 },
+                            aspectRatio: 1.777,
+                            disableFlip: false,
+                            // CHANGED: removed useBarCodeDetectorIfSupported
+                            // so scanner focuses purely on QR codes
+                            formatsToSupport: [ Html5QrcodeSupportedFormats.QR_CODE ]
+                        },
+                        onScanSuccess
+                    ).catch(err => {
+                        console.log("Camera start error:", err);
+                        result.innerHTML = "❌ Camera could not start";
+                        result.style.color = "red";
+                    });
+
+                }
+
+                function onScanSuccess(decodedText){
+
+                    html5QrCode.stop().then(() => {
+
+                        fetch('/faculty/scan_attendance', {
+                            method: "POST",
+                            headers: {
+                                "Content-Type": "application/json"
+                            },
+                            body: JSON.stringify({
+                                params: {
+                                    // CHANGED: key is now qr_code (controller accepts both)
+                                    qr_code: decodedText
+                                }
+                            })
+                        })
+
+                        .then(res => res.json())
+                        .then(data => {
+
+                            const response = data.result || data;
+
+                            if (response.status === "check_in") {
+
+                                showFacultyPopup(response.faculty);
+                                playBeep();
+
+                                result.innerHTML =
+                                "✅ CHECK IN SUCCESS<br/>" +
+                                "Faculty: <b>" + response.faculty + "</b><br/>" +
+                                "Time: " + response.time;
+
+                                result.style.color = "green";
+
+                            }
+
+                            else if (response.status === "check_out") {
+
+                                showFacultyPopup(response.faculty);
+                                playBeep();
+
+                                result.innerHTML =
+                                "⏱ CHECK OUT SUCCESS<br/>" +
+                                "Faculty: <b>" + response.faculty + "</b><br/>" +
+                                "Time: " + response.time;
+
+                                result.style.color = "blue";
+
+                            }
+
+                            else {
+
+                                result.innerHTML = "❌ " + (response.message || "Unknown Error");
+                                result.style.color = "red";
+
+                            }
+
+                            setTimeout(startScanner, 3000);
+
+                        });
+
+                    });
+
+                }
+
+                startScanner();
+
+            });
+
+            </script>
+
+        </t>
+
+    </template>
+
+</odoo>

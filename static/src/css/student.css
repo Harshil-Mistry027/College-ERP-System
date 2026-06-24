@@ -1,0 +1,430 @@
+.o_student_qr img {
+    width: 120px;
+    height: 120px;
+    max-width: 120px;
+    max-height: 120px;
+    display: block;
+    margin: 10px auto;
+    float: none !important;
+}
+
+.dashboard-card{ border-radius:12px; padding:20px; color:white; font-weight:600; }
+.card-students { background:linear-gradient(135deg,#5f6cff,#7b86ff); }
+.card-present  { background:linear-gradient(135deg,#2ecc71,#58d68d); }
+.card-absent   { background:linear-gradient(135deg,#e74c3c,#ff7675); }
+.card-percent  { background:linear-gradient(135deg,#f39c12,#f7c55f); }
+.dashboard-title { font-size:14px; opacity:.9; }
+.dashboard-value { font-size:34px; margin-top:6px; }
+.card { border-radius:12px; box-shadow:0 6px 18px rgba(0,0,0,0.08); border:none; }
+.card h5 { font-weight:600; margin-bottom:15px; }
+.container-fluid { padding-top:15px; padding-bottom:80px; height:100%; overflow-y:auto; }
+
+/* ══════════════════════════════════════════════════════════════
+   SEMESTER ARROW STEPPER
+   ══════════════════════════════════════════════════════════════ */
+
+.sem-stepper {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding: 4px 0;
+}
+
+/* Base arrow step */
+.sem-step {
+    position: relative;
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    padding: 7px 22px 7px 30px !important;
+    font-size: 12px !important;
+    font-weight: 600 !important;
+    cursor: pointer;
+    border: none !important;
+    background: #e2e8f0 !important;
+    color: #374151 !important;
+    margin-right: 2px;
+    white-space: nowrap;
+    transition: background 0.15s, color 0.15s;
+    clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 50%, calc(100% - 14px) 100%, 0 100%, 14px 50%);
+    min-width: 80px;
+    box-shadow: none !important;
+    outline: none !important;
+    border-radius: 0 !important;
+}
+
+/* First visible step — flat left edge (no left arrow notch) */
+.sem-stepper button:first-child {
+    clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 50%, calc(100% - 14px) 100%, 0 100%) !important;
+    padding-left: 14px !important;
+}
+
+/* Hover state for inactive steps */
+.sem-step:hover {
+    background: #c7d2fe !important;
+    color: #3730a3 !important;
+}
+
+/* ── ACTIVE (selected) semester — BLUE ── */
+.sem-step.sem-active {
+    background: #6366f1 !important;
+    color: #ffffff !important;
+    font-weight: 700 !important;
+}
+
+.sem-step.sem-active:hover {
+    background: #4f46e5 !important;
+    color: #ffffff !important;
+}
+
+/* Override Odoo btn defaults that fight our styles */
+.sem-step.btn,
+.sem-step.btn-primary,
+.sem-step.btn-secondary {
+    background: #e2e8f0 !important;
+    color: #374151 !important;
+    border: none !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+}
+
+.sem-step.btn:hover {
+    background: #c7d2fe !important;
+    color: #3730a3 !important;
+}
+
+.sem-step.sem-active.btn,
+.sem-step.sem-active.btn-primary,
+.sem-step.sem-active.btn-secondary {
+    background: #6366f1 !important;
+    color: #ffffff !important;
+}
+
+.sem-step.sem-active.btn:hover {
+    background: #4f46e5 !important;
+    color: #ffffff !important;
+}
+
+/* Current semester amber badge */
+.sem-current-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-left: 16px;
+    padding: 5px 14px;
+    background: #fef3c7;
+    border: 1.5px solid #f59e0b;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #92400e;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   COLLEGE ERP DASHBOARD
+   ══════════════════════════════════════════════════════════════ */
+
+.o_action_manager,
+.o_view_controller,
+.o_action {
+    height: 100% !important;
+    overflow: hidden !important;
+}
+
+.erp-dashboard {
+    background: #f1f5f9;
+    height: calc(100vh - 46px);
+    min-height: 0;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    font-family: 'Segoe UI', sans-serif;
+}
+
+/* ---- TITLE BAR ---- */
+.dash-titlebar {
+    background: #fff;
+    padding: 0 22px;
+    height: 42px;
+    min-height: 42px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.dash-title-icon {
+    color: #6366f1;
+    font-size: 18px;
+    flex-shrink: 0;
+}
+
+.dash-title-text {
+    color: #1e293b;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* ---- FILTER BAR ---- */
+.dash-filterbar {
+    background: #f1f5f9;
+    padding: 8px 20px;
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 10px;
+    border-bottom: 1px solid #e2e8f0;
+    flex-shrink: 0;
+    height: 50px;
+    min-height: 50px;
+    overflow: hidden;
+}
+
+/* ── CHANGED: darker text + bold weight for better visibility ── */
+.dash-select {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    color: #0f172a;
+    border-radius: 8px;
+    padding: 5px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    outline: none;
+    cursor: pointer;
+    flex: 1 1 0;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    height: 32px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+}
+
+.dash-select option {
+    background: #fff;
+    color: #0f172a;
+}
+
+/* ---- STUDENT NAME SEARCH ---- */
+.dash-search-wrap {
+    position: relative;
+    flex: 1 1 0;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+}
+
+/* ── CHANGED: darker icon for better visibility ── */
+.dash-search-icon {
+    position: absolute;
+    left: 10px;
+    color: #64748b;
+    font-size: 11px;
+    pointer-events: none;
+    z-index: 1;
+}
+
+.dash-search-input {
+    padding-left: 28px !important;
+    cursor: text !important;
+    width: 100%;
+}
+
+/* ── CHANGED: darker placeholder for better visibility ── */
+.dash-search-input::placeholder {
+    color: #64748b;
+    font-style: italic;
+}
+
+.dash-search-input:focus {
+    background: #fff;
+    border-color: #6366f1;
+    caret-color: #374151;
+}
+
+/* ---- MAIN GRID ---- */
+.dash-grid {
+    display: grid;
+    grid-template-columns: 185px 1fr 185px;
+    gap: 10px;
+    padding: 10px;
+    flex: 1 1 0;
+    min-height: 0;
+    overflow: hidden;
+}
+
+/* ---- KPI COLUMNS ---- */
+.dash-kpi-col {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-height: 0;
+}
+
+/* White card style matching Faculty Dashboard */
+.kpi-block {
+    border-radius: 12px;
+    padding: 14px 12px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: #fff;
+    border: 1px solid #f0f0f0;
+    box-shadow: 0 1px 6px rgba(0,0,0,0.07);
+    transition: box-shadow 0.2s, transform 0.18s;
+    flex: 1 1 0;
+    min-height: 0;
+    overflow: hidden;
+    color: #1e293b;
+}
+
+.kpi-block:hover {
+    box-shadow: 0 4px 16px rgba(99,102,241,0.12);
+    transform: translateY(-2px);
+}
+
+/* Colored icon box — same as faculty */
+.kpi-icon-wrap {
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+    color: #fff;
+}
+
+.kpi-info { min-width: 0; overflow: hidden; }
+
+/* ── CHANGED: darker color + heavier weight for better visibility ── */
+.kpi-val {
+    font-size: 18px;
+    font-weight: 800;
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: #0f172a;
+}
+
+/* ── CHANGED: darker label color + heavier weight for better visibility ── */
+.kpi-lbl {
+    font-size: 10px;
+    font-weight: 700;
+    color: #475569;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    margin-top: 3px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Icon box colors per card type */
+.kpi-blue   .kpi-icon-wrap { background: #6366f1; }
+.kpi-green  .kpi-icon-wrap { background: #22c55e; }
+.kpi-red    .kpi-icon-wrap { background: #ef4444; }
+.kpi-orange .kpi-icon-wrap { background: #f97316; }
+.kpi-purple .kpi-icon-wrap { background: #a78bfa; }
+.kpi-teal   .kpi-icon-wrap { background: #22d3ee; }
+.kpi-pink   .kpi-icon-wrap { background: #f472b6; }
+.kpi-olive  .kpi-icon-wrap { background: #84cc16; }
+
+/* ---- CENTER COLUMN ---- */
+.dash-center-col {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.dash-charts-row {
+    display: flex;
+    gap: 10px;
+    flex: 1 1 0;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.dash-charts-row .dash-card {
+    flex: 1 1 0;
+    min-width: 0;
+    overflow: hidden;
+}
+
+/* ---- CHART CARDS ---- */
+.dash-card {
+    background: white;
+    border-radius: 14px;
+    padding: 14px 16px 12px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.07);
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.dash-card canvas {
+    flex: 1 1 0;
+    min-height: 0;
+    max-width: 100%;
+    display: block;
+}
+
+.dash-card-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: #374151;
+    margin-bottom: 10px;
+    border-left: 3px solid #4f46e5;
+    padding-left: 7px;
+    flex-shrink: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* ---- CLICKABLE KPI CARDS ---- */
+.kpi-clickable {
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    position: relative;
+}
+
+.kpi-clickable:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 16px rgba(99,102,241,0.12);
+}
+
+.kpi-clickable:active {
+    transform: translateY(-1px);
+}
+
+.kpi-arrow {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 12px;
+    color: #cbd5e1;
+    transition: color 0.15s, right 0.15s;
+}
+
+.kpi-clickable:hover .kpi-arrow {
+    color: #6366f1;
+    right: 8px;
+}

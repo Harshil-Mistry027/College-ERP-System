@@ -1,0 +1,202 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="0">
+
+    <record id="email_template_admission_approved" model="mail.template">
+        <field name="name">Admission Approved</field>
+        <field name="model_id" ref="model_college_admission"/>
+        <field name="subject">Admission Approved - {{ object.application_no }}</field>
+        <field name="email_to">{{ object.email }}</field>
+        <field name="body_html"><![CDATA[
+            <p>Dear <strong>{{ object.name }}</strong>,</p>
+            <p>We are delighted to inform you that your admission application
+            <strong>{{ object.application_no }}</strong> has been <strong>approved</strong>.</p>
+            <p><strong>Department:</strong> {{ object.department_id.name }}<br/>
+            <strong>Class:</strong> {{ object.class_id.name or 'To be assigned' }}<br/>
+            <strong>Academic Year:</strong> {{ object.academic_year }}</p>
+            <p>Welcome to our institution. Please report to the administrative office
+            with your original documents.</p>
+            <p>Regards,<br/>Admissions Office</p>
+        ]]></field>
+    </record>
+
+    <record id="seq_college_admission" model="ir.sequence">
+        <field name="name">College Admission Sequence</field>
+        <field name="code">college.admission</field>
+        <field name="prefix">ADM/%(year)s/</field>
+        <field name="padding">4</field>
+    </record>
+
+    <record id="view_admission_form" model="ir.ui.view">
+        <field name="name">college.admission.form</field>
+        <field name="model">college.admission</field>
+        <field name="priority">16</field>
+        <field name="mode">primary</field>
+        <field name="arch" type="xml">
+            <form string="Admission Application">
+                <header>
+                    <button name="action_submit" string="Submit" type="object"
+                        class="oe_highlight" invisible="state != 'draft'"/>
+                    <button name="action_review" string="Start Review" type="object"
+                        class="oe_highlight" invisible="state != 'submitted'"/>
+                    <button name="action_approve" string="Approve &amp; Create Student" type="object"
+                        class="oe_highlight btn-success" invisible="state not in ('submitted','under_review')"/>
+                    <button name="action_reject" string="Reject" type="object"
+                        class="btn-danger" invisible="state not in ('submitted','under_review')"/>
+                    <button name="action_reset_draft" string="Reset to Draft" type="object"
+                        invisible="state != 'rejected'"/>
+                    <button name="action_download_admission_letter"
+                        string="⬇ Download Admission Letter"
+                        type="object"
+                        class="btn-primary"
+                        invisible="state != 'approved'"/>
+                    <field name="state" widget="statusbar"
+                        statusbar_visible="draft,submitted,under_review,approved,rejected"/>
+                </header>
+                <sheet>
+                    <field name="image_1920" widget="image" class="oe_avatar"/>
+                    <div class="oe_title">
+                        <h1><field name="application_no" readonly="1"/></h1>
+                        <h3><field name="name" placeholder="Full Name"/></h3>
+                    </div>
+                    <group>
+                        <group string="Personal Information">
+                            <field name="email"/>
+                            <field name="phone"/>
+                            <field name="dob"/>
+                            <field name="gender"/>
+                            <field name="guardian_name"/>
+                            <field name="guardian_phone"/>
+                            <field name="address"/>
+                        </group>
+                        <group string="Academic Information">
+                            <field name="department_id"/>
+                            <field name="class_id"/>
+                            <field name="academic_year"/>
+                            <field name="previous_school"/>
+                            <field name="previous_percentage"/>
+                            <field name="application_date" readonly="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Review Info">
+                            <group>
+                                <group string="Review Details">
+                                    <field name="reviewed_by" readonly="1"/>
+                                    <field name="review_date" readonly="1"/>
+                                    <field name="student_id" readonly="1"/>
+                                </group>
+                                <group string="Rejection">
+                                    <field name="rejection_reason" invisible="state != 'rejected'"/>
+                                </group>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_admission_list" model="ir.ui.view">
+        <field name="name">college.admission.list</field>
+        <field name="model">college.admission</field>
+        <field name="priority">16</field>
+        <field name="arch" type="xml">
+            <list string="Admission Applications"
+                  decoration-success="state=='approved'"
+                  decoration-danger="state=='rejected'"
+                  decoration-warning="state=='under_review'"
+                  decoration-info="state=='submitted'">
+                <field name="application_no"/>
+                <field name="name"/>
+                <field name="email"/>
+                <field name="phone"/>
+                <field name="department_id"/>
+                <field name="class_id"/>
+                <field name="application_date"/>
+                <field name="state" widget="badge"
+                    decoration-success="state=='approved'"
+                    decoration-danger="state=='rejected'"
+                    decoration-warning="state=='under_review'"
+                    decoration-info="state=='submitted'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_admission_search" model="ir.ui.view">
+        <field name="name">college.admission.search</field>
+        <field name="model">college.admission</field>
+        <field name="arch" type="xml">
+            <search string="Search Applications">
+                <field name="name"/>
+                <field name="application_no"/>
+                <field name="email"/>
+                <field name="phone"/>
+                <field name="department_id"/>
+                <separator/>
+                <filter name="draft" string="Draft" domain="[('state','=','draft')]"/>
+                <filter name="submitted" string="Submitted" domain="[('state','=','submitted')]"/>
+                <filter name="under_review" string="Under Review" domain="[('state','=','under_review')]"/>
+                <filter name="approved" string="Approved" domain="[('state','=','approved')]"/>
+                <filter name="rejected" string="Rejected" domain="[('state','=','rejected')]"/>
+                <group expand="0" string="Group By">
+                    <filter string="Department" name="by_dept" context="{'group_by':'department_id'}"/>
+                    <filter string="Status" name="by_state" context="{'group_by':'state'}"/>
+                    <filter string="Application Date" name="by_date" context="{'group_by':'application_date'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_admission_kanban" model="ir.ui.view">
+        <field name="name">college.admission.kanban</field>
+        <field name="model">college.admission</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="state" class="o_kanban_small_column">
+                <field name="name"/>
+                <field name="department_id"/>
+                <field name="application_date"/>
+                <field name="state"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="oe_kanban_global_click">
+                            <div class="oe_kanban_details">
+                                <strong><field name="name"/></strong>
+                                <div><field name="department_id"/></div>
+                                <div class="text-muted">
+                                    <field name="application_date"/>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="action_admission_list" model="ir.actions.act_window">
+        <field name="name">Admissions</field>
+        <field name="res_model">college.admission</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="context">{}</field>
+        <field name="view_ids" eval="[(5,0,0),
+            (0,0,{'view_mode':'list',   'view_id': ref('view_admission_list')}),
+            (0,0,{'view_mode':'kanban', 'view_id': ref('view_admission_kanban')}),
+            (0,0,{'view_mode':'form',   'view_id': ref('view_admission_form')}),
+        ]"/>
+    </record>
+
+    <record id="action_generate_sample_admissions" model="ir.actions.server">
+        <field name="name">Generate Sample Admissions</field>
+        <field name="model_id" ref="model_college_admission"/>
+        <field name="binding_model_id" ref="model_college_admission"/>
+        <field name="binding_view_types">list</field>
+        <field name="state">code</field>
+        <field name="code">model.action_generate_sample_admissions()</field>
+    </record>
+
+    <menuitem id="menu_admission_root" name="Admissions"
+        parent="menu_student_root"
+        action="action_admission_list"
+        sequence="2"/>
+
+</odoo>

@@ -1,0 +1,229 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<odoo>
+
+        <record id="view_library_book_form" model="ir.ui.view">
+            <field name="name">library.book.form</field>
+            <field name="model">library.book</field>
+            <field name="arch" type="xml">
+                <form string="Book">
+                    <sheet>
+                        <field name="image" widget="image" class="oe_avatar"/>
+                        <div class="oe_title">
+                            <h1><field name="title" placeholder="Book Title"/></h1>
+                            <h3><field name="author" placeholder="Author"/></h3>
+                        </div>
+                        <group>
+                            <group string="Book Details">
+                                <field name="isbn"/>
+                                <field name="publisher"/>
+                                <field name="edition"/>
+                                <field name="category"/>
+                                <field name="rack_no"/>
+                            </group>
+                            <group string="Classification">
+                                <field name="department_id"/>
+                                <field name="subject_id"/>
+                                <field name="total_copies"/>
+                                <field name="available_copies" readonly="1"/>
+                                <field name="issued_copies" readonly="1"/>
+                                <field name="status" widget="badge"
+                                    decoration-success="status=='available'"
+                                    decoration-danger="status=='unavailable'"/>
+                            </group>
+                        </group>
+                        <notebook>
+                            <page string="Issue Records">
+                                <field name="issue_ids" readonly="1">
+                                    <list>
+                                        <field name="student_id"/>
+                                        <field name="issue_date"/>
+                                        <field name="due_date"/>
+                                        <field name="return_date"/>
+                                        <field name="fine_amount"/>
+                                        <field name="state" widget="badge"
+                                            decoration-success="state=='returned'"
+                                            decoration-danger="state=='overdue'"
+                                            decoration-info="state=='issued'"/>
+                                    </list>
+                                </field>
+                            </page>
+                        </notebook>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <record id="view_library_book_list" model="ir.ui.view">
+            <field name="name">library.book.list</field>
+            <field name="model">library.book</field>
+            <field name="arch" type="xml">
+                <list string="Books" decoration-danger="status=='unavailable'">
+                    <field name="title"/>
+                    <field name="author"/>
+                    <field name="isbn"/>
+                    <field name="category" widget="badge"/>
+                    <field name="department_id"/>
+                    <field name="total_copies"/>
+                    <field name="available_copies"/>
+                    <field name="issued_copies"/>
+                    <field name="rack_no"/>
+                    <field name="status" widget="badge"
+                        decoration-success="status=='available'"
+                        decoration-danger="status=='unavailable'"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="view_library_book_search" model="ir.ui.view">
+            <field name="name">library.book.search</field>
+            <field name="model">library.book</field>
+            <field name="arch" type="xml">
+                <search string="Search Books">
+                    <field name="title"/>
+                    <field name="author"/>
+                    <field name="isbn"/>
+                    <field name="department_id"/>
+                    <filter name="available" string="Available" domain="[('status','=','available')]"/>
+                    <filter name="unavailable" string="Unavailable" domain="[('status','=','unavailable')]"/>
+                    <group expand="0" string="Group By">
+                        <filter string="Category" name="by_cat" context="{'group_by':'category'}"/>
+                        <filter string="Department" name="by_dept" context="{'group_by':'department_id'}"/>
+                    </group>
+                </search>
+            </field>
+        </record>
+
+        <record id="view_library_issue_form" model="ir.ui.view">
+            <field name="name">library.issue.form</field>
+            <field name="model">library.issue</field>
+            <field name="arch" type="xml">
+                <form string="Book Issue">
+                    <header>
+                        <button name="action_return" string="Mark Returned" type="object"
+                            class="oe_highlight btn-success"
+                            invisible="state not in ('issued','overdue')"/>
+                        <field name="state" widget="statusbar"
+                            statusbar_visible="issued,returned,overdue"/>
+                    </header>
+                    <sheet>
+                        <div class="oe_title">
+                            <h1><field name="display_name" readonly="1"/></h1>
+                        </div>
+                        <group>
+                            <group string="Issue Details">
+                                <field name="book_id"/>
+                                <field name="student_id"/>
+                                <field name="class_id" readonly="1"/>
+                                <field name="issued_by" readonly="1"/>
+                            </group>
+                            <group string="Dates">
+                                <field name="issue_date"/>
+                                <field name="due_date" readonly="1"/>
+                                <field name="return_date" readonly="1"/>
+                            </group>
+                        </group>
+                        <group>
+                            <group string="Fine">
+                                <field name="fine_per_day"/>
+                                <field name="fine_amount" readonly="1"/>
+                                <field name="fine_paid"/>
+                            </group>
+                            <group>
+                                <field name="remarks"/>
+                            </group>
+                        </group>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <record id="view_library_issue_list" model="ir.ui.view">
+            <field name="name">library.issue.list</field>
+            <field name="model">library.issue</field>
+            <field name="arch" type="xml">
+                <list string="Book Issues"
+                    decoration-danger="state=='overdue'"
+                    decoration-success="state=='returned'">
+                    <field name="book_id"/>
+                    <field name="student_id"/>
+                    <field name="class_id"/>
+                    <field name="issue_date"/>
+                    <field name="due_date"/>
+                    <field name="return_date"/>
+                    <field name="fine_amount"/>
+                    <field name="fine_paid" widget="boolean_toggle"/>
+                    <field name="state" widget="badge"
+                        decoration-success="state=='returned'"
+                        decoration-danger="state=='overdue'"
+                        decoration-info="state=='issued'"/>
+                    <button name="action_return" string="Return" type="object"
+                        icon="fa-undo" invisible="state not in ('issued','overdue')"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="view_library_issue_search" model="ir.ui.view">
+            <field name="name">library.issue.search</field>
+            <field name="model">library.issue</field>
+            <field name="arch" type="xml">
+                <search string="Search Issues">
+                    <field name="book_id"/>
+                    <field name="student_id"/>
+                    <filter name="issued" string="Currently Issued" domain="[('state','=','issued')]"/>
+                    <filter name="overdue" string="Overdue" domain="[('state','=','overdue')]"/>
+                    <filter name="returned" string="Returned" domain="[('state','=','returned')]"/>
+                    <filter name="unpaid_fine" string="Unpaid Fine"
+                        domain="[('fine_amount','&gt;',0),('fine_paid','=',False)]"/>
+                    <group expand="0" string="Group By">
+                        <filter string="Student" name="by_student" context="{'group_by':'student_id'}"/>
+                        <filter string="Class" name="by_class" context="{'group_by':'class_id'}"/>
+                    </group>
+                </search>
+            </field>
+        </record>
+
+        <record id="action_library_books" model="ir.actions.act_window">
+            <field name="name">Books</field>
+            <field name="res_model">library.book</field>
+            <field name="view_mode">list,form</field>
+        </record>
+
+        <record id="action_library_issues" model="ir.actions.act_window">
+            <field name="name">Book Issues</field>
+            <field name="res_model">library.issue</field>
+            <field name="view_mode">list,form</field>
+        </record>
+
+        <!-- Appears in Actions dropdown on the Books list view -->
+        <record id="action_generate_sample_books" model="ir.actions.server">
+            <field name="name">Generate Sample Books</field>
+            <field name="model_id" ref="model_library_book"/>
+            <field name="binding_model_id" ref="model_library_book"/>
+            <field name="binding_view_types">list</field>
+            <field name="state">code</field>
+            <field name="code">model.action_generate_sample_books()</field>
+        </record>
+
+        <record id="action_mark_overdue_books" model="ir.actions.server">
+            <field name="name">Mark Overdue Books</field>
+            <field name="model_id" ref="model_library_issue"/>
+            <field name="state">code</field>
+            <field name="code">model.action_mark_overdue()</field>
+        </record>
+
+        <menuitem id="menu_library_root" name="Library"
+            parent="menu_student_root" sequence="12"/>
+
+        <menuitem id="menu_library_books" name="Books"
+            parent="menu_library_root"
+            action="action_library_books" sequence="1"/>
+
+        <menuitem id="menu_library_issues" name="Issue / Return"
+            parent="menu_library_root"
+            action="action_library_issues" sequence="2"/>
+
+        <menuitem id="menu_library_overdue" name="Mark Overdue"
+            parent="menu_library_root"
+            action="action_mark_overdue_books" sequence="3"/>
+
+</odoo>

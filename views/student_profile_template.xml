@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<odoo noupdate="0">
+    <template id="student_profile_template">
+        <t t-call="website.layout">
+            <div class="container mt-5">
+                <h2>Student Profile</h2>
+                <hr/>
+
+                <p><strong>Name:</strong><t t-esc="student.name"/></p>
+                <p><strong>Student ID:</strong><t t-esc="student.student_id"/></p>
+                <p><strong>Class:</strong><t t-esc="student.class_id.name"/></p>
+                <p><strong>Email:</strong><t t-esc="student.email"/></p>
+                <p><strong>Gender:</strong><t t-esc="student.gender"/></p>
+                <p><strong>Date of Birth:</strong><t t-esc="student.date_of_birth"/></p>
+            </div>
+        </t>
+    </template>
+</odoo>

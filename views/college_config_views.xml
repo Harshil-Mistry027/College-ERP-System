@@ -1,0 +1,171 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo noupdate="0">
+
+    <record id="view_college_config_form" model="ir.ui.view">
+        <field name="name">college.config.settings.form</field>
+        <field name="model">college.config.settings</field>
+        <field name="arch" type="xml">
+            <form string="College ERP Configuration">
+                <sheet>
+
+                    <!-- Header banner -->
+                    <div style="background:linear-gradient(135deg,#6366f1,#8b5cf6);
+                                border-radius:12px;padding:20px 28px;margin-bottom:24px;
+                                display:flex;align-items:center;gap:14px;">
+                        <i class="fa fa-cogs" style="font-size:32px;color:#fff;"/>
+                        <div>
+                            <div style="font-size:20px;font-weight:700;color:#fff;">
+                                College ERP — System Configuration
+                            </div>
+                            <div style="font-size:13px;color:rgba(255,255,255,0.8);margin-top:2px;">
+                                All dynamic calculations and defaults are controlled from here
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ── ACADEMIC SETTINGS ────────────────────── -->
+                    <group string="🎓 Academic Settings"
+                           style="background:#f0f9ff;border-radius:10px;padding:4px;">
+                        <group>
+                            <field name="institution_name"/>
+                            <field name="institution_phone"/>
+                            <field name="institution_email"/>
+                            <field name="academic_year"/>
+                        </group>
+                        <group>
+                            <field name="current_semester"/>
+                            <field name="max_semesters"/>
+                            <field name="program_duration_years"/>
+                        </group>
+                    </group>
+
+                    <div style="margin:8px 0;">
+                        <button name="action_apply_to_students"
+                                type="object"
+                                string="Apply Current Semester to Unassigned Students"
+                                class="btn-secondary"
+                                icon="fa-users"/>
+                    </div>
+
+                    <!-- ── FEE CONFIGURATION ────────────────────── -->
+                    <group string="💰 Fee Configuration"
+                           style="background:#fefce8;border-radius:10px;padding:4px;">
+                        <group string="Fee Amounts (per semester)">
+                            <field name="tuition_fee" widget="monetary"
+                                   options="{'currency_field': false}"/>
+                            <field name="exam_fee" widget="monetary"
+                                   options="{'currency_field': false}"/>
+                            <field name="library_fee" widget="monetary"
+                                   options="{'currency_field': false}"/>
+                            <field name="lab_fee" widget="monetary"
+                                   options="{'currency_field': false}"/>
+                            <field name="development_fee" widget="monetary"
+                                   options="{'currency_field': false}"/>
+                        </group>
+                        <group string="Payment Settings">
+                            <field name="late_fee_per_day"/>
+                            <field name="fee_due_days"/>
+                            <field name="default_payment_mode"/>
+                        </group>
+                    </group>
+
+                    <div style="margin:8px 0;">
+                        <button name="action_apply_fee_types"
+                                type="object"
+                                string="Apply Fee Amounts to Fee Types"
+                                class="btn-secondary"
+                                icon="fa-refresh"/>
+                    </div>
+
+                    <!-- ── ATTENDANCE SETTINGS ──────────────────── -->
+                    <group string="📅 Attendance Settings"
+                           style="background:#f0fdf4;border-radius:10px;padding:4px;">
+                        <group string="Thresholds">
+                            <field name="min_attendance_pct"/>
+                            <field name="attendance_warning_pct"/>
+                            <field name="auto_mark_absent"/>
+                        </group>
+                        <group string="Schedule">
+                            <field name="working_days_per_week"/>
+                            <field name="working_hours_per_day"/>
+                            <field name="faculty_checkin_time"
+                                   help="Expected check-in (e.g. 9.0 = 9:00 AM)"/>
+                            <field name="faculty_checkout_time"
+                                   help="Expected check-out (e.g. 17.0 = 5:00 PM)"/>
+                        </group>
+                    </group>
+
+                    <!-- ── EXAM SETTINGS ────────────────────────── -->
+                    <group string="📝 Exam Settings"
+                           style="background:#fdf4ff;border-radius:10px;padding:4px;">
+                        <group string="Marks Configuration">
+                            <field name="internal_max_marks"/>
+                            <field name="external_max_marks"/>
+                            <field name="practical_max_marks"/>
+                            <field name="passing_percentage"/>
+                            <field name="internal_passing_marks"/>
+                            <field name="external_passing_marks"/>
+                        </group>
+                        <group string="Credits and Scale">
+                            <field name="credit_points_theory"/>
+                            <field name="credit_points_practical"/>
+                            <field name="sgpa_scale"/>
+                            <field name="allow_result_publish"/>
+                            <field name="allow_hall_ticket_download"/>
+                        </group>
+                    </group>
+
+                    <!-- GTU Grade Scale -->
+                    <group string="🏆 GTU Grade Scale"
+                           style="background:#fff7ed;border-radius:10px;padding:4px;">
+                        <group>
+                            <field name="grade_o_min"
+                                   string="Grade O — Outstanding (min %)"/>
+                            <field name="grade_a_plus_min"
+                                   string="Grade A+ — Excellent (min %)"/>
+                            <field name="grade_a_min"
+                                   string="Grade A — Very Good (min %)"/>
+                        </group>
+                        <group>
+                            <field name="grade_b_plus_min"
+                                   string="Grade B+ — Good (min %)"/>
+                            <field name="grade_b_min"
+                                   string="Grade B — Above Average (min %)"/>
+                            <div colspan="2" style="color:#6b7280;font-size:12px;padding:8px 0;">
+                                Below Grade B minimum = <strong>Grade F (Fail)</strong>
+                            </div>
+                        </group>
+                    </group>
+
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- List view -->
+    <record id="view_college_config_list" model="ir.ui.view">
+        <field name="name">college.config.settings.list</field>
+        <field name="model">college.config.settings</field>
+        <field name="arch" type="xml">
+            <list string="Configuration">
+                <field name="academic_year"/>
+                <field name="current_semester"/>
+                <field name="min_attendance_pct"/>
+                <field name="tuition_fee"/>
+                <field name="passing_percentage"/>
+                <field name="allow_result_publish"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Action -->
+    <record id="action_college_config" model="ir.actions.act_window">
+        <field name="name">Configuration</field>
+        <field name="res_model">college.config.settings</field>
+        <field name="view_mode">form,list</field>
+        <field name="target">current</field>
+        <field name="context">{'form_view_initial_mode': 'edit'}</field>
+    </record>
+
+
+</odoo>

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo noupdate="0">
+
+    <!--
+        Add "Safe Delete All Timetables" as a server action on school.timetable list.
+        It appears in Actions menu → "Safe Delete All Timetables"
+        This safely removes FK references before deleting, avoiding the
+        RESTRICT constraint error on student_attendance.
+    -->
+    <record id="action_safe_delete_all_timetables" model="ir.actions.server">
+        <field name="name">Safe Delete All Timetables</field>
+        <field name="model_id" ref="model_school_timetable"/>
+        <field name="binding_model_id" ref="model_school_timetable"/>
+        <field name="binding_type">action</field>
+        <field name="state">code</field>
+        <field name="code">
+action = model.action_safe_delete_all_timetables()
+        </field>
+    </record>
+
+</odoo>

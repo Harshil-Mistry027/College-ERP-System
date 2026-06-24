@@ -1,0 +1,190 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo noupdate="0">
+
+    <!--List view of student attendance model (start)-->
+    <record id="view_student_attendance_list" model="ir.ui.view">
+        <field name="name">student.attendance.list</field>
+        <field name="model">student.attendance</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="date"/>
+                <field name="student_id"/>
+                <field name="class_id"/>
+                <field name="status"/>
+            </list>
+        </field>
+    </record>
+    <!--List view of student attendance model (end)-->
+
+    <!--Form view of student attendance model (start)-->
+    <record id="view_student_attendance_form" model="ir.ui.view">
+        <field name="name">student.attendance.form</field>
+        <field name="model">student.attendance</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <field name="date"/>
+                        <field name="student_id"/>
+                        <field name="class_id" readonly="1"/>
+                        <field name="status"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <!--Form view of student attendance model (end)-->
+
+    <!--Form view student attendance table (start)-->
+    <record id="view_student_attendance_table_form" model="ir.ui.view">
+        <field name="name">student.attendance.table.form</field>
+        <field name="model">student.attendance.table</field>
+        <field name="arch" type="xml">
+            <form string="Attendance">
+                <header>
+                    <field name="state"
+                           widget="statusbar"
+                           statusbar_visible="draft,done"
+                           readonly="1"/>
+
+                    <button name="action_done"
+                            type="object"
+                            string="Done"
+                            class="btn-success"
+                            invisible="state != 'draft'"/>
+
+                    <button name="action_reset_draft"
+                            type="object"
+                            string="Reset to Draft"
+                            class="btn-secondary"
+                            invisible="state != 'draft'"/>
+                </header>
+
+                <sheet>
+                    <!--Top Details-->
+                    <group>
+                        <field name="class_id"/>
+                        <field name="faculty_id"/>
+                        <field name="date"/>
+                    </group>
+
+                    <!--Buttons for the Marl All and Unmark All-->
+                    <group>
+                        <button name="action_mark_all"
+                                type="object"
+                                string="Mark All"
+                                class="btn-primary"
+                                invisible="state == 'done'"/>
+
+                        <button name="action_unmark_all"
+                                type="object"
+                                string="Unmark All"
+                                class="btn-secondary"
+                                invisible="state == 'done'"/>
+                    </group>
+
+                    <!--Student Table-->
+                    <field name="attendance_line_ids" nolabel="1" readonly="state == 'done'">
+                        <list create="0" delete="0">
+                            <field name="student_id" readonly="1" force_save="1"/>
+                            <field name="status"/>
+                        </list>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <!--Form view student attendance table (end)-->
+
+    <record id="view_student_attendance_line_form" model="ir.ui.view">
+        <field name="name">student.attendance.line.form</field>
+        <field name="model">student.attendance.line</field>
+        <field name="arch" type="xml">
+            <form string="Attendance Line">
+                <sheet>
+                    <group>
+                        <field name="student_id" readonly="1"/>
+                        <field name="status"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- List view for Attendance Line -->
+    <record id="view_student_attendance_line_list" model="ir.ui.view">
+        <field name="name">student.attendance.line.list</field>
+        <field name="model">student.attendance.line</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="semester" string="Semester" widget="badge"
+                       decoration-info="semester in ('1','2')"
+                       decoration-success="semester in ('3','4')"
+                       decoration-warning="semester in ('5','6')"
+                       decoration-danger="semester in ('7','8')"/>
+                <field name="attendance_table_id"/>
+                <field name="date"/>
+                <field name="class_id"/>
+                <field name="subject_id"/>
+                <field name="student_id"/>
+                <field name="pen_number" string="PEN Number"/>
+                <field name="status"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_student_attendance_line_search" model="ir.ui.view">
+        <field name="name">student.attendance.line.search</field>
+        <field name="model">student.attendance.line</field>
+        <field name="priority">16</field>
+        <field name="arch" type="xml">
+            <search>
+
+                <field name="student_id"/>
+                <field name="class_id"/>
+                <field name="subject_id"/>
+                <field name="date"/>
+                <field name="semester"/>
+
+                <filter string="Semester 1" name="sem1" domain="[('semester','=','1')]"/>
+                <filter string="Semester 2" name="sem2" domain="[('semester','=','2')]"/>
+                <filter string="Semester 3" name="sem3" domain="[('semester','=','3')]"/>
+                <filter string="Semester 4" name="sem4" domain="[('semester','=','4')]"/>
+                <filter string="Semester 5" name="sem5" domain="[('semester','=','5')]"/>
+                <filter string="Semester 6" name="sem6" domain="[('semester','=','6')]"/>
+                <filter string="Semester 7" name="sem7" domain="[('semester','=','7')]"/>
+                <filter string="Semester 8" name="sem8" domain="[('semester','=','8')]"/>
+                <separator/>
+
+                <group expand="0" string="Group By">
+
+                    <filter name="group_by_student"
+                            string="Student"
+                            context="{'group_by':'student_id'}"/>
+
+                    <filter name="group_by_subject"
+                            string="Subject"
+                            context="{'group_by':'subject_id'}"/>
+
+                    <filter name="group_by_class"
+                            string="Class"
+                            context="{'group_by':'class_id'}"/>
+
+                    <filter name="group_by_month"
+                            string="Month"
+                            context="{'group_by':'date:month'}"/>
+
+                    <filter name="group_by_date"
+                            string="Date"
+                            context="{'group_by':'date'}"/>
+                    <filter name="group_by_semester"
+                            string="Semester"
+                            context="{'group_by':'semester'}"/>
+                </group>
+
+            </search>
+        </field>
+    </record>
+
+
+</odoo>

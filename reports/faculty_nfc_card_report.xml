@@ -1,0 +1,182 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo noupdate="0">
+
+    <!-- Paper format: exact NFC card size, zero margins -->
+    <record id="nfc_card_paper_format" model="report.paperformat">
+        <field name="name">NFC Card</field>
+        <field name="default" eval="False"/>
+        <field name="format">custom</field>
+        <field name="page_width">85</field>
+        <field name="page_height">108</field>
+        <field name="orientation">Portrait</field>
+        <field name="margin_top">0</field>
+        <field name="margin_bottom">0</field>
+        <field name="margin_left">0</field>
+        <field name="margin_right">0</field>
+        <field name="header_line" eval="False"/>
+        <field name="header_spacing">0</field>
+        <field name="dpi">96</field>
+    </record>
+
+    <!-- NFC Card Template -->
+    <template id="faculty_nfc_card">
+        <t t-call="web.basic_layout">
+            <main>
+                <t t-foreach="docs" t-as="o">
+
+                    <div style="
+                        width: 85mm;
+                        height: 108mm;
+                        overflow: hidden;
+                        font-family: Arial, sans-serif;
+                        background: #ffffff;
+                        margin: auto;
+                        padding: 0;
+                        page-break-after: always;
+                        box-sizing: border-box;
+                    ">
+
+                        <!-- BLUE HEADER -->
+                        <div style="
+                            background-color: #1565C0;
+                            padding: 5mm 4mm 4mm 4mm;
+                            text-align: center;
+                            box-sizing: border-box;
+                        ">
+                            <div style="
+                                color: #ffffff;
+                                font-size: 11px;
+                                font-weight: bold;
+                                letter-spacing: 1px;
+                            ">COLLEGE ERP SYSTEM</div>
+                            <div style="
+                                margin-top: 3px;
+                                border-bottom: 1px solid rgba(255,255,255,0.4);
+                            "></div>
+                        </div>
+
+                        <!-- LIGHT BLUE PHOTO SECTION -->
+                        <div style="
+                            background-color: #DDEEFF;
+                            text-align: center;
+                            padding: 4mm 4mm 3mm 4mm;
+                            box-sizing: border-box;
+                        ">
+                            <img t-if="o.image_1920"
+                                 t-att-src="image_data_uri(o.image_1920)"
+                                 style="
+                                     width: 20mm;
+                                     height: 20mm;
+                                     border-radius: 10mm;
+                                     object-fit: cover;
+                                     border: 2px solid #1565C0;
+                                     display: block;
+                                     margin: 0 auto;
+                                 "/>
+                        </div>
+
+                        <!-- WHITE BODY -->
+                        <div style="
+                            background-color: #ffffff;
+                            padding: 3mm 5mm 3mm 5mm;
+                            text-align: center;
+                            box-sizing: border-box;
+                        ">
+
+                            <!-- Name -->
+                            <div style="
+                                font-size: 11px;
+                                font-weight: 900;
+                                letter-spacing: 1px;
+                                color: #0D0D0D;
+                                text-transform: uppercase;
+                                margin-bottom: 2mm;
+                            ">
+                                <t t-esc="o.name"/>
+                            </div>
+
+                            <!-- Department Badge -->
+                            <div style="
+                                display: inline-block;
+                                background-color: #1565C0;
+                                color: #ffffff;
+                                padding: 1.5mm 5mm;
+                                border-radius: 6mm;
+                                font-size: 9px;
+                                font-weight: bold;
+                                letter-spacing: 0.5px;
+                                margin-bottom: 3mm;
+                            ">
+                                <t t-esc="o.department_id.name"/>
+                            </div>
+
+                            <!-- Info Lines -->
+                            <div style="text-align: left; padding: 0 2mm; margin-bottom: 3mm;">
+                                <div style="
+                                    font-size: 9px;
+                                    color: #333333;
+                                    padding: 1.5mm 0;
+                                    border-bottom: 1px solid #e0e0e0;
+                                ">
+                                    <span style="color: #555555; font-weight: bold;">ID No</span>
+                                    &#160;:&#160;<t t-esc="o.faculty_id"/>
+                                </div>
+                                <div style="
+                                    font-size: 9px;
+                                    color: #333333;
+                                    padding: 1.5mm 0;
+                                    border-bottom: 1px solid #e0e0e0;
+                                ">
+                                    <span style="color: #555555; font-weight: bold;">Department</span>
+                                    &#160;:&#160;<t t-esc="o.department_id.name"/>
+                                </div>
+                            </div>
+
+                            <!-- QR Code -->
+                            <div style="text-align: center; margin-bottom: 2mm;">
+                                <img t-if="o.qr_code"
+                                     t-att-src="image_data_uri(o.qr_code)"
+                                     style="width: 18mm; height: 18mm;"/>
+                            </div>
+
+                            <!-- Barcode Text -->
+                            <div style="
+                                font-size: 9px;
+                                letter-spacing: 3px;
+                                font-weight: bold;
+                                color: #0D0D0D;
+                                text-align: center;
+                                border-top: 1px solid #dedede;
+                                padding-top: 2mm;
+                            ">
+                                <t t-esc="o.barcode"/>
+                            </div>
+
+                        </div>
+
+                        <!-- BLUE FOOTER STRIP -->
+                        <div style="
+                            background-color: #1565C0;
+                            height: 3mm;
+                            width: 85mm;
+                        "></div>
+
+                    </div>
+
+                </t>
+            </main>
+        </t>
+    </template>
+
+    <!-- REPORT ACTION -->
+    <record id="action_faculty_nfc_card" model="ir.actions.report">
+        <field name="name">Faculty NFC Card</field>
+        <field name="model">school.faculty</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">student_management.faculty_nfc_card</field>
+        <field name="report_file">student_management.faculty_nfc_card</field>
+        <field name="print_report_name">'Faculty NFC Card - %s' % (object.name)</field>
+        <field name="paperformat_id" ref="nfc_card_paper_format"/>
+    </record>
+
+</odoo>

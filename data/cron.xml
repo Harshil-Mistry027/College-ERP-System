@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo noupdate="1">
+        <record id="cron_proxy_faculty" model="ir.cron">
+            <field name="name">Proxy Faculty Assignment</field>
+            <field name="model_id" ref="model_school_timetable"/>
+            <field name="state">code</field>
+            <field name="code">model.search([]).assign_proxy_if_absent()</field>
+            <field name="interval_number">5</field>
+            <field name="interval_type">minutes</field>
+            <field name="active">True</field>
+        </record>
+</odoo>

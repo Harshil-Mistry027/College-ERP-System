@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<odoo noupdate="0">
+
+    <!-- Faculty Attendance Report Template -->
+    <template id="faculty_attendance_report">
+
+        <t t-call="web.html_container">
+            <t t-call="web.external_layout">
+
+                <t t-foreach="docs" t-as="doc">
+
+                    <div class="page">
+
+                        <h2 style="text-align:center;">
+                            Faculty Attendance Report
+                        </h2>
+
+                        <br/>
+
+                        <p>
+                            <strong>Faculty :</strong>
+                            <t t-esc="doc.name"/>
+                        </p>
+
+                        <p>
+                            <strong>Total Attendance :</strong>
+                            <t t-esc="len(doc.attendance_ids)"/>
+                        </p>
+
+                        <br/>
+
+                        <!--
+                            FIX: QWeb forbids nested lambdas (LOAD_CLOSURE/MAKE_CELL opcode).
+                            Call Python method get_attendance_by_month() which returns:
+                            [{'month': 'January 2026', 'records': <recordset sorted by date desc>}, ...]
+                        -->
+                        <t t-foreach="doc.get_attendance_by_month()" t-as="month_group">
+
+                            <h3 style="margin-top:20px;">
+                                <t t-esc="month_group['month']"/>
+                            </h3>
+
+                            <table style="width:100%; border-collapse:collapse;" border="1">
+                                <thead style="background:#f2f2f2;">
+                                    <tr>
+                                        <th style="padding:8px;">Date</th>
+                                        <th style="padding:8px;">Check In</th>
+                                        <th style="padding:8px;">Check Out</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <t t-foreach="month_group['records']" t-as="att">
+                                        <tr>
+                                            <td style="padding:8px; text-align:center;">
+                                                <t t-esc="att.date"/>
+                                            </td>
+                                            <td style="padding:8px; text-align:center;">
+                                                <t t-esc="att.check_in and att.check_in.strftime('%H:%M:%S')"/>
+                                            </td>
+                                            <td style="padding:8px; text-align:center;">
+                                                <t t-esc="att.check_out and att.check_out.strftime('%H:%M:%S')"/>
+                                            </td>
+                                        </tr>
+                                    </t>
+                                </tbody>
+                            </table>
+
+                        </t>
+
+                    </div>
+
+                </t>
+
+            </t>
+        </t>
+
+    </template>
+
+    <record id="action_faculty_attendance_report" model="ir.actions.report">
+        <field name="name">Faculty Attendance Report</field>
+        <field name="model">school.faculty</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">student_management.faculty_attendance_report</field>
+        <field name="report_file">student_management.faculty_attendance_report</field>
+        <field name="print_report_name">'Faculty Attendance - %s' % (object.name)</field>
+    </record>
+
+</odoo>

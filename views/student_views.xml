@@ -1,0 +1,780 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo noupdate="0">
+
+    <!-- ═══════════════════════════════════════════════════════════
+         STUDENT LIST VIEW
+    ═══════════════════════════════════════════════════════════ -->
+    <record id="view_student_list" model="ir.ui.view">
+        <field name="name">student.student.list</field>
+        <field name="model">student.student</field>
+        <field name="arch" type="xml">
+            <list>
+                <header>
+                    <button name="action_create_users_bulk" type="object"
+                            string="Create User Accounts (Bulk)" class="btn-primary"/>
+                    <button name="action_generate_students" string="Generate Students"
+                            type="object" class="btn-primary"/>
+                    <button name="action_assign_semester" string="Auto Assign Semester"
+                            type="object" class="btn-secondary"/>
+                    <button name="action_generate_student_images" string="Generate Student Images"
+                            type="object" class="btn-secondary"/>
+                    <button name="action_generate_pen_numbers" string="Auto Generate PEN Numbers"
+                            type="object" class="btn-secondary"
+                            confirm="This will regenerate PEN numbers for all selected students. Continue?"/>
+                    <button name="action_reset_attendance_semesters"
+                            string="Reset Attendance Semester"
+                            type="object"
+                            class="btn-warning"
+                            confirm="This will reassign the correct semester to ALL attendance records based on their subject. This fixes attendance showing under wrong semesters. Continue?"/>
+                </header>
+                <field name="sequence"/>
+                <field name="name"/>
+                <field name="student_id"/>
+                <field name="dob"/>
+                <field name="age"/>
+                <field name="gender" widget="badge"
+                       decoration-success="gender == 'male'"
+                       decoration-warning="gender == 'female'"
+                       decoration-danger="gender == 'other'"/>
+                <field name="department_id"/>
+                <field name="class_id"/>
+                <field name="current_semester" string="Semester"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ═══════════════════════════════════════════════════════════
+         STUDENT FORM VIEW
+    ═══════════════════════════════════════════════════════════ -->
+    <record id="view_student_form" model="ir.ui.view">
+        <field name="name">student.student.form</field>
+        <field name="model">student.student</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button type="object" string="Send Email" name="send_email" class="btn-secondary" groups="base.group_system,student_management.group_faculty_user"/>
+                    <button name="action_print_attendance_report" string="Attendance Report"
+                            type="object" class="btn-primary"/>
+                    <button name="action_print_student_nfc_card" type="object"
+                            string="Print NFC Card" class="btn-primary"/>
+                    <button name="generate_qr_token" type="object" string="Generate QR"
+                            class="btn-secondary" invisible="qr_code != False"/>
+                </header>
+
+                <sheet>
+
+                    <!-- ── SMART BUTTONS ── -->
+                    <div class="oe_button_box" name="button_box">
+                        <button type="object" name="action_open_attendance"
+                                class="oe_stat_button" icon="fa-calendar">
+                            <field name="attendance_count" widget="statinfo" string="Attendance"/>
+                        </button>
+                        <button name="action_view_fees" type="object"
+                                class="oe_stat_button" icon="fa-money">
+                            <field name="fee_count" widget="statinfo" string="Fees"/>
+                        </button>
+                        <button name="action_view_results" type="object"
+                                class="oe_stat_button" icon="fa-graduation-cap">
+                            <field name="result_count" widget="statinfo" string="Results"/>
+                        </button>
+                    </div>
+
+                    <!-- ── TOP ROW: Photo + Name + Current Semester (inline) + QR ── -->
+                    <div style="display:flex; align-items:flex-start; gap:20px; margin-bottom:16px;">
+
+                        <field name="image_1920" widget="image" class="oe_avatar"
+                               style="width:100px; height:100px; flex-shrink:0;"/>
+
+                        <div style="flex:1; min-width:0;">
+                            <h2 style="margin:0 0 4px 0;">
+                                <field name="name" placeholder="Student Name"/>
+                            </h2>
+                            <div style="color:#6b7280; font-size:13px; margin-bottom:6px;">
+                                <field name="sequence" readonly="1" nolabel="1"/>
+                                &amp;nbsp;|&amp;nbsp;
+                                <field name="student_id" nolabel="1"/>
+                            </div>
+                            <span style="font-size:12px; color:#64748b; font-weight:500;">
+                                <i class="fa fa-bookmark" style="color:#6366f1; margin-right:4px;"/>
+                                Current Semester:
+                            </span>
+                            <field name="current_semester_label" readonly="1" nolabel="1"
+                                   style="display:inline; font-size:13px; font-weight:700; color:#6366f1;"/>
+                            <field name="current_semester" invisible="1"/>
+                        </div>
+
+                        <!-- QR + NFC top-right -->
+                        <div style="background:#f0f9ff; border:1px solid #bae6fd; border-radius:10px;
+                                    padding:12px 16px; display:flex; align-items:center; gap:12px; flex-shrink:0;">
+                            <field name="qr_code" widget="image"
+                                   style="width:72px; height:72px;"
+                                   options="{'size': [72, 72]}"/>
+                            <div>
+                                <div style="font-size:11px; font-weight:700; color:#0369a1;
+                                            text-transform:uppercase; margin-bottom:4px;">
+                                    <i class="fa fa-qrcode" style="margin-right:4px;"/>Student QR / NFC
+                                </div>
+                                <div style="font-size:12px; color:#374151;">
+                                    <strong>NFC:</strong>
+                                    <field name="nfc_uid" readonly="1" nolabel="1"
+                                           style="font-family:monospace; font-size:11px;"/>
+                                </div>
+                                <div style="font-size:12px; color:#374151; margin-top:2px;">
+                                    <strong>User:</strong>
+                                    <field name="user_id" readonly="1" nolabel="1" style="font-size:11px;"/>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- ── SEMESTER ARROW STEPPER ── -->
+                    <div style="background:#f8fafc; border:1px solid #e2e8f0;
+                                border-radius:10px; padding:12px 16px; margin-bottom:14px;">
+                        <div style="font-size:11px; font-weight:700; color:#64748b;
+                                    text-transform:uppercase; letter-spacing:0.04em; margin-bottom:10px;">
+                            <i class="fa fa-filter" style="margin-right:5px; color:#6366f1;"/>
+                            Select Semester — filters Attendance, Fees, Results &amp; Subjects
+                        </div>
+                        <div class="sem-stepper">
+                            <button name="set_filter_sem_1" type="object" class="sem-step"
+                                    invisible="filter_semester == '1'">Sem 1</button>
+                            <button name="set_filter_sem_1" type="object" class="sem-step sem-active"
+                                    invisible="filter_semester != '1'">Sem 1</button>
+
+                            <button name="set_filter_sem_2" type="object" class="sem-step"
+                                    invisible="filter_semester == '2'">Sem 2</button>
+                            <button name="set_filter_sem_2" type="object" class="sem-step sem-active"
+                                    invisible="filter_semester != '2'">Sem 2</button>
+
+                            <button name="set_filter_sem_3" type="object" class="sem-step"
+                                    invisible="filter_semester == '3'">Sem 3</button>
+                            <button name="set_filter_sem_3" type="object" class="sem-step sem-active"
+                                    invisible="filter_semester != '3'">Sem 3</button>
+
+                            <button name="set_filter_sem_4" type="object" class="sem-step"
+                                    invisible="filter_semester == '4'">Sem 4</button>
+                            <button name="set_filter_sem_4" type="object" class="sem-step sem-active"
+                                    invisible="filter_semester != '4'">Sem 4</button>
+
+                            <button name="set_filter_sem_5" type="object" class="sem-step"
+                                    invisible="filter_semester == '5'">Sem 5</button>
+                            <button name="set_filter_sem_5" type="object" class="sem-step sem-active"
+                                    invisible="filter_semester != '5'">Sem 5</button>
+
+                            <button name="set_filter_sem_6" type="object" class="sem-step"
+                                    invisible="filter_semester == '6'">Sem 6</button>
+                            <button name="set_filter_sem_6" type="object" class="sem-step sem-active"
+                                    invisible="filter_semester != '6'">Sem 6</button>
+
+                            <button name="set_filter_sem_7" type="object" class="sem-step"
+                                    invisible="filter_semester == '7'">Sem 7</button>
+                            <button name="set_filter_sem_7" type="object" class="sem-step sem-active"
+                                    invisible="filter_semester != '7'">Sem 7</button>
+
+                            <button name="set_filter_sem_8" type="object" class="sem-step"
+                                    invisible="filter_semester == '8'">Sem 8</button>
+                            <button name="set_filter_sem_8" type="object" class="sem-step sem-active"
+                                    invisible="filter_semester != '8'">Sem 8</button>
+                        </div>
+                        <field name="filter_semester" invisible="1"/>
+                    </div>
+
+                    <!-- ── ATTENDANCE SUMMARY ── -->
+                    <div style="background:linear-gradient(135deg,#6366f1,#8b5cf6);
+                                border-radius:10px; padding:12px 20px; margin-bottom:16px;
+                                display:flex; align-items:center; gap:16px;">
+                        <div style="color:#fff;">
+                            <div style="font-size:11px; opacity:0.8; margin-bottom:2px;">ATTENDANCE</div>
+                            <field name="attendance_percentage" widget="percentpie" readonly="1" nolabel="1"/>
+                        </div>
+                        <div style="flex:1; color:rgba(255,255,255,0.75); font-size:12px;">
+                            ← Updates based on selected semester
+                        </div>
+                    </div>
+
+                    <!-- ── MAIN INFO: TWO COLUMNS ── -->
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:16px;">
+
+                        <div style="background:#fff; border:1px solid #e2e8f0; border-radius:10px; padding:16px;">
+                            <div style="font-size:12px; font-weight:700; color:#6366f1; text-transform:uppercase;
+                                        letter-spacing:0.05em; margin-bottom:12px; border-bottom:2px solid #e0e7ff; padding-bottom:6px;">
+                                <i class="fa fa-user" style="margin-right:6px;"/>Personal Information
+                            </div>
+                            <group col="2">
+                                <field name="name"/>
+                                <field name="student_id" string="Student ID"/>
+                                <field name="pen_number"/>
+                                <field name="dob" string="Date of Birth"/>
+                                <field name="age" readonly="1"/>
+                                <field name="gender"/>
+                                <field name="admission_date"/>
+                            </group>
+                        </div>
+
+                        <div style="background:#fff; border:1px solid #e2e8f0; border-radius:10px; padding:16px;">
+                            <div style="font-size:12px; font-weight:700; color:#10b981; text-transform:uppercase;
+                                        letter-spacing:0.05em; margin-bottom:12px; border-bottom:2px solid #d1fae5; padding-bottom:6px;">
+                                <i class="fa fa-address-card" style="margin-right:6px;"/>Contact &amp; Academic
+                            </div>
+                            <group col="2">
+                                <field name="email"/>
+                                <field name="phone"/>
+                                <field name="department_id" readonly="1"/>
+                                <field name="class_id"/>
+                                <field name="guardian_name"/>
+                                <field name="guardian_phone"/>
+                                <field name="address" colspan="2"/>
+                            </group>
+                        </div>
+
+                    </div>
+
+                    <!-- ── TABS ── -->
+                    <notebook>
+                        <page string="Subjects">
+                            <field name="subjects" widget="many2many_tags" readonly="1"/>
+                        </page>
+                        <page string="Fee Records">
+                            <field name="filtered_fee_ids" readonly="1">
+                                <list decoration-success="payment_status == 'paid'"
+                                      decoration-warning="payment_status == 'partial'"
+                                      decoration-danger="payment_status == 'unpaid'">
+                                    <field name="receipt_no"/>
+                                    <field name="installment" string="Semester"/>
+                                    <field name="receipt_date"/>
+                                    <field name="total_amount" string="Total"/>
+                                    <field name="paid_amount" string="Paid"/>
+                                    <field name="balance_amount" string="Balance"/>
+                                    <field name="payment_status" widget="badge"
+                                           decoration-success="payment_status == 'paid'"
+                                           decoration-warning="payment_status == 'partial'"
+                                           decoration-danger="payment_status == 'unpaid'"/>
+                                    <field name="state" widget="badge"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Result Records">
+                            <field name="filtered_result_ids" readonly="1">
+                                <list>
+                                    <field name="semester" string="Semester"/>
+                                    <field name="total_subjects" string="Subjects"/>
+                                    <field name="total_marks" string="Total Marks"/>
+                                    <field name="max_marks" string="Max Marks"/>
+                                    <field name="percentage" string="%"/>
+                                    <field name="sgpa" string="SGPA"/>
+                                    <field name="cgpa" string="CGPA"/>
+                                    <field name="backlogs" string="Backlogs"/>
+                                    <field name="overall_status" string="Status" widget="badge"
+                                           decoration-success="overall_status == 'pass'"
+                                           decoration-danger="overall_status == 'fail'"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Guardian Info">
+                            <group>
+                                <field name="guardian_name"/>
+                                <field name="guardian_phone"/>
+                            </group>
+                        </page>
+                    </notebook>
+
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Search View -->
+    <record id="view_student_search" model="ir.ui.view">
+        <field name="name">Student student search view</field>
+        <field name="model">student.student</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/><field name="student_id"/>
+                <filter name="filter_by_male"   string="Male"   domain="[('gender','=','male')]"/>
+                <separator/>
+                <filter name="filter_by_female" string="Female" domain="[('gender','=','female')]"/>
+                <filter name="filter_by_other"  string="Other"  domain="[('gender','=','other')]"/>
+                <filter name="group_by_gender"  string="Gender" context="{'group_by':'gender'}"/>
+            </search>
+        </field>
+    </record>
+
+    <!-- Kanban View -->
+    <record id="view_student_kanban" model="ir.ui.view">
+        <field name="name">Student student kanban view</field>
+        <field name="model">student.student</field>
+        <field name="arch" type="xml">
+            <kanban>
+                <field name="gender"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div class="oe_kanban_card">
+                            <div class="o_kanban_image">
+                                <img t-att-src="kanban_image('student.student', 'image_128', record.id.raw_value)" class="oe_avatar"/>
+                            </div>
+                            <div class="d-flex justify-content-between px-2">
+                                <div>
+                                    <strong><field name="name"/></strong><br/>
+                                    <field name="student_id"/><br/>
+                                    <field name="dob"/>
+                                </div>
+                                <div>
+                                    <t t-if="record.gender.raw_value == 'male'">
+                                        <span class="badge rounded-pill bg-success">Male</span>
+                                    </t>
+                                    <t t-if="record.gender.raw_value == 'female'">
+                                        <span class="badge rounded-pill bg-warning">Female</span>
+                                    </t>
+                                    <t t-if="record.gender.raw_value == 'other'">
+                                        <span class="badge rounded-pill bg-danger">Other</span>
+                                    </t>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- ═══════════════════════════════════════════════════════════
+         CLASS LIST VIEW — Professional
+    ═══════════════════════════════════════════════════════════ -->
+    <record id="student_class_view_list" model="ir.ui.view">
+        <field name="name">Student class list view</field>
+        <field name="model">student.class</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name" string="Class"/>
+                <field name="department_id" string="Department"/>
+                <field name="year" widget="badge"
+                       decoration-info="year == '1'"
+                       decoration-success="year == '2'"
+                       decoration-warning="year == '3'"
+                       decoration-danger="year == '4'"/>
+                <field name="semester" widget="badge"/>
+                <field name="academic_year"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ═══════════════════════════════════════════════════════════
+         CLASS FORM VIEW — Professional with Students inside
+    ═══════════════════════════════════════════════════════════ -->
+    <record id="student_class_view_form" model="ir.ui.view">
+        <field name="name">Student class form view</field>
+        <field name="model">student.class</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+
+                    <!-- ── SMART BUTTON: Student count ── -->
+                    <div class="oe_button_box" name="button_box">
+                        <button type="object" name="action_view_students"
+                                class="oe_stat_button" icon="fa-users">
+                            <field name="student_count" widget="statinfo" string="Students"/>
+                        </button>
+                    </div>
+
+                    <!-- ── TITLE ── -->
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" placeholder="Class Name e.g. IT-1"/>
+                        </h1>
+                    </div>
+
+                    <!-- ── INFO CARDS: two columns ── -->
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:16px;">
+
+                        <div style="background:#fff; border:1px solid #e2e8f0;
+                                    border-radius:10px; padding:16px;">
+                            <div style="font-size:12px; font-weight:700; color:#6366f1;
+                                        text-transform:uppercase; letter-spacing:0.05em;
+                                        margin-bottom:12px; border-bottom:2px solid #e0e7ff;
+                                        padding-bottom:6px;">
+                                <i class="fa fa-graduation-cap" style="margin-right:6px;"/>
+                                Class Information
+                            </div>
+                            <group col="2">
+                                <field name="name" string="Class Name"/>
+                                <field name="department_id"/>
+                                <field name="academic_year"/>
+                            </group>
+                        </div>
+
+                        <div style="background:#fff; border:1px solid #e2e8f0;
+                                    border-radius:10px; padding:16px;">
+                            <div style="font-size:12px; font-weight:700; color:#10b981;
+                                        text-transform:uppercase; letter-spacing:0.05em;
+                                        margin-bottom:12px; border-bottom:2px solid #d1fae5;
+                                        padding-bottom:6px;">
+                                <i class="fa fa-calendar" style="margin-right:6px;"/>
+                                Academic Details
+                            </div>
+                            <group col="2">
+                                <field name="year"/>
+                                <field name="semester"/>
+                            </group>
+                        </div>
+
+                    </div>
+
+                    <!-- ── STUDENTS TAB ── -->
+                    <notebook>
+                        <page string="Students">
+                            <field name="student_ids" readonly="1">
+                                <list>
+                                    <field name="image_1920" widget="image"
+                                           options="{'size': [38, 38]}"/>
+                                    <field name="sequence" string="Sr. No"/>
+                                    <field name="name" string="Student Name"/>
+                                    <field name="student_id" string="Student ID"/>
+                                    <field name="gender" widget="badge"
+                                           decoration-success="gender == 'male'"
+                                           decoration-warning="gender == 'female'"
+                                           decoration-danger="gender == 'other'"/>
+                                    <field name="current_semester" string="Semester"/>
+                                    <field name="phone" string="Phone"/>
+                                    <field name="email" string="Email"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- ═══════════════════════════════════════════════════════════
+         SUBJECT LIST VIEW — Flat, all rows visible with badges
+    ═══════════════════════════════════════════════════════════ -->
+    <record id="student_subject_view_list" model="ir.ui.view">
+        <field name="name">Student subject list view</field>
+        <field name="model">student.subject</field>
+        <field name="arch" type="xml">
+            <list limit="250"
+                  decoration-success="status == 'active'"
+                  decoration-muted="status == 'inactive'">
+                <field name="name" string="Subject Name"/>
+                <field name="code" string="Code"/>
+                <field name="department_id" string="Department"/>
+                <field name="semester" widget="badge"
+                       decoration-info="semester == 'Semester 1' or semester == 'Semester 5'"
+                       decoration-success="semester == 'Semester 2' or semester == 'Semester 6'"
+                       decoration-warning="semester == 'Semester 3' or semester == 'Semester 7'"
+                       decoration-danger="semester == 'Semester 4' or semester == 'Semester 8'"/>
+                <field name="subject_type" widget="badge"
+                       decoration-info="subject_type == 'theory'"
+                       decoration-success="subject_type == 'practical'"
+                       decoration-warning="subject_type == 'lab'"
+                       decoration-danger="subject_type == 'elective'"/>
+                <field name="credits" string="Credits" sum="Total Credits"/>
+                <field name="academic_year" string="Acad. Year"/>
+                <field name="status" widget="badge"
+                       decoration-success="status == 'active'"
+                       decoration-danger="status == 'inactive'"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ═══════════════════════════════════════════════════════════
+         SUBJECT KANBAN VIEW — Card layout, Odoo 17 compatible
+         KEY FIX: Uses t-if blocks (NOT t-attf-style JS ternary)
+                  Uses card tag (Odoo 17) NOT oe_kanban_card div
+    ═══════════════════════════════════════════════════════════ -->
+    <record id="student_subject_view_kanban" model="ir.ui.view">
+        <field name="name">Student subject kanban view</field>
+        <field name="model">student.subject</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="department_id" group_create="false">
+                <field name="name"/>
+                <field name="code"/>
+                <field name="department_id"/>
+                <field name="semester"/>
+                <field name="subject_type"/>
+                <field name="credits"/>
+                <field name="status"/>
+                <field name="academic_year"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div style="border-radius:10px; overflow:hidden; border:1px solid #e2e8f0;
+                                    box-shadow:0 1px 4px rgba(0,0,0,0.07); background:#fff; margin:4px;">
+
+                            <!-- Colored top strip by subject type -->
+                            <t t-if="record.subject_type.raw_value == 'theory'">
+                                <div style="height:5px; background:linear-gradient(90deg,#6366f1,#8b5cf6);"/>
+                            </t>
+                            <t t-if="record.subject_type.raw_value == 'practical'">
+                                <div style="height:5px; background:linear-gradient(90deg,#10b981,#34d399);"/>
+                            </t>
+                            <t t-if="record.subject_type.raw_value == 'lab'">
+                                <div style="height:5px; background:linear-gradient(90deg,#f97316,#fb923c);"/>
+                            </t>
+                            <t t-if="record.subject_type.raw_value == 'elective'">
+                                <div style="height:5px; background:linear-gradient(90deg,#ef4444,#f87171);"/>
+                            </t>
+                            <t t-if="record.subject_type.raw_value != 'theory' and record.subject_type.raw_value != 'practical' and record.subject_type.raw_value != 'lab' and record.subject_type.raw_value != 'elective'">
+                                <div style="height:5px; background:#e2e8f0;"/>
+                            </t>
+
+                            <div style="padding:12px 14px 10px;">
+
+                                <!-- Subject name + status badge -->
+                                <div style="display:flex; justify-content:space-between;
+                                            align-items:flex-start; margin-bottom:6px;">
+                                    <strong style="font-size:13px; color:#1e293b; line-height:1.4;
+                                                   flex:1; margin-right:8px;">
+                                        <field name="name"/>
+                                    </strong>
+                                    <t t-if="record.status.raw_value == 'active'">
+                                        <span style="font-size:10px; background:#dcfce7; color:#16a34a;
+                                                     border-radius:20px; padding:2px 8px;
+                                                     white-space:nowrap; font-weight:600; flex-shrink:0;">&#9679; Active</span>
+                                    </t>
+                                    <t t-if="record.status.raw_value == 'inactive'">
+                                        <span style="font-size:10px; background:#fee2e2; color:#dc2626;
+                                                     border-radius:20px; padding:2px 8px;
+                                                     white-space:nowrap; font-weight:600; flex-shrink:0;">&#9679; Inactive</span>
+                                    </t>
+                                </div>
+
+                                <!-- Code chip -->
+                                <div style="margin-bottom:8px;">
+                                    <span style="font-family:monospace; background:#f1f5f9;
+                                                 border:1px solid #e2e8f0; border-radius:5px;
+                                                 padding:2px 8px; font-size:11px; font-weight:700;
+                                                 color:#475569; letter-spacing:0.03em;">
+                                        <field name="code"/>
+                                    </span>
+                                </div>
+
+                                <!-- Semester + Type pills -->
+                                <div style="display:flex; gap:5px; flex-wrap:wrap; margin-bottom:10px;">
+                                    <span style="font-size:10px; background:#eff6ff; color:#2563eb;
+                                                 border-radius:20px; padding:2px 9px; font-weight:500;">
+                                        <field name="semester"/>
+                                    </span>
+                                    <t t-if="record.subject_type.raw_value == 'theory'">
+                                        <span style="font-size:10px; background:#ede9fe; color:#7c3aed;
+                                                     border-radius:20px; padding:2px 9px; font-weight:500;">Theory</span>
+                                    </t>
+                                    <t t-if="record.subject_type.raw_value == 'practical'">
+                                        <span style="font-size:10px; background:#d1fae5; color:#059669;
+                                                     border-radius:20px; padding:2px 9px; font-weight:500;">Practical</span>
+                                    </t>
+                                    <t t-if="record.subject_type.raw_value == 'lab'">
+                                        <span style="font-size:10px; background:#ffedd5; color:#ea580c;
+                                                     border-radius:20px; padding:2px 9px; font-weight:500;">Lab</span>
+                                    </t>
+                                    <t t-if="record.subject_type.raw_value == 'elective'">
+                                        <span style="font-size:10px; background:#fee2e2; color:#dc2626;
+                                                     border-radius:20px; padding:2px 9px; font-weight:500;">Elective</span>
+                                    </t>
+                                </div>
+
+                                <!-- Footer: credits + academic year -->
+                                <div style="display:flex; justify-content:space-between;
+                                            align-items:center; border-top:1px solid #f1f5f9;
+                                            padding-top:8px;">
+                                    <div style="font-size:12px; color:#475569; font-weight:600;">
+                                        <i class="fa fa-star" style="color:#f59e0b; margin-right:4px;"/>
+                                        <field name="credits"/> Credits
+                                    </div>
+                                    <div style="font-size:11px; color:#94a3b8;">
+                                        <i class="fa fa-calendar" style="margin-right:3px;"/>
+                                        <field name="academic_year"/>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- ═══════════════════════════════════════════════════════════
+         SUBJECT FORM VIEW — Professional
+    ═══════════════════════════════════════════════════════════ -->
+    <record id="student_subject_view_form" model="ir.ui.view">
+        <field name="name">Student subject form view</field>
+        <field name="model">student.subject</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+
+                    <!-- ── SMART BUTTONS ── -->
+                    <div class="oe_button_box" name="button_box">
+                        <button type="object" name="action_view_students"
+                                class="oe_stat_button" icon="fa-users">
+                            <field name="student_count" widget="statinfo" string="Students"/>
+                        </button>
+                        <button type="object" name="action_view_faculty"
+                                class="oe_stat_button" icon="fa-user">
+                            <field name="faculty_count" widget="statinfo" string="Faculty"/>
+                        </button>
+                        <button type="object" name="action_view_classes"
+                                class="oe_stat_button" icon="fa-graduation-cap">
+                            <field name="class_count" widget="statinfo" string="Classes"/>
+                        </button>
+                    </div>
+
+                    <!-- ── TITLE + STATUS BADGE ── -->
+                    <div class="oe_title" style="display:flex; align-items:center; gap:14px;">
+                        <h1 style="flex:1;">
+                            <field name="name" placeholder="Subject Name"/>
+                        </h1>
+                        <field name="status" widget="badge"
+                               decoration-success="status == 'active'"
+                               decoration-danger="status == 'inactive'"/>
+                    </div>
+
+                    <!-- ── TWO INFO CARDS ── -->
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:16px;">
+
+                        <!-- Card 1: Basic Info -->
+                        <div style="background:#fff; border:1px solid #e2e8f0;
+                                    border-radius:10px; padding:16px;">
+                            <div style="font-size:12px; font-weight:700; color:#6366f1;
+                                        text-transform:uppercase; letter-spacing:0.05em;
+                                        margin-bottom:12px; border-bottom:2px solid #e0e7ff;
+                                        padding-bottom:6px;">
+                                <i class="fa fa-book" style="margin-right:6px;"/>
+                                Subject Information
+                            </div>
+                            <group col="2">
+                                <field name="name" string="Subject Name"/>
+                                <field name="code" string="Subject Code"/>
+                                <field name="department_id"/>
+                                <field name="academic_year"/>
+                                <field name="semester"/>
+                                <field name="subject_type"/>
+                            </group>
+                        </div>
+
+                        <!-- Card 2: Marks + Credits -->
+                        <div style="background:#fff; border:1px solid #e2e8f0;
+                                    border-radius:10px; padding:16px;">
+                            <div style="font-size:12px; font-weight:700; color:#10b981;
+                                        text-transform:uppercase; letter-spacing:0.05em;
+                                        margin-bottom:12px; border-bottom:2px solid #d1fae5;
+                                        padding-bottom:6px;">
+                                <i class="fa fa-bar-chart" style="margin-right:6px;"/>
+                                Marks &amp; Credits
+                            </div>
+                            <group col="2">
+                                <field name="credits"/>
+                                <field name="hours_per_week"/>
+                                <field name="internal_marks"/>
+                                <field name="external_marks"/>
+                            </group>
+                            <!-- Total marks summary bar -->
+                            <div style="margin-top:10px; background:#f1f5f9;
+                                        border-radius:8px; padding:10px 12px;
+                                        display:flex; gap:16px; font-size:12px;">
+                                <div style="flex:1; text-align:center;">
+                                    <div style="font-weight:700; color:#6366f1; font-size:16px;">
+                                        <field name="internal_marks" readonly="1" nolabel="1"/>
+                                    </div>
+                                    <div style="color:#64748b;">Internal</div>
+                                </div>
+                                <div style="width:1px; background:#e2e8f0;"/>
+                                <div style="flex:1; text-align:center;">
+                                    <div style="font-weight:700; color:#10b981; font-size:16px;">
+                                        <field name="external_marks" readonly="1" nolabel="1"/>
+                                    </div>
+                                    <div style="color:#64748b;">External</div>
+                                </div>
+                                <div style="width:1px; background:#e2e8f0;"/>
+                                <div style="flex:1; text-align:center;">
+                                    <div style="font-weight:700; color:#f97316; font-size:16px;">100</div>
+                                    <div style="color:#64748b;">Total</div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- ── TABS ── -->
+                    <notebook>
+                        <page string="Assigned Classes">
+                            <field name="class_ids" widget="many2many_tags"/>
+                        </page>
+                        <page string="Assigned Faculty">
+                            <field name="faculty_ids" widget="many2many_tags"/>
+                        </page>
+                        <page string="Prerequisites">
+                            <field name="prerequisite_ids" widget="many2many_tags"/>
+                        </page>
+                    </notebook>
+
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- ═══════════════════════════════════════════════════════════
+         SUBJECT SEARCH VIEW — with useful filters and group-by
+    ═══════════════════════════════════════════════════════════ -->
+    <record id="student_subject_view_search" model="ir.ui.view">
+        <field name="name">student.subject.search</field>
+        <field name="model">student.subject</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" string="Subject Name"/>
+                <field name="code" string="Code"/>
+                <field name="department_id"/>
+                <field name="academic_year"/>
+                <field name="semester"/>
+                <separator/>
+                <filter string="Active"   name="filter_active"   domain="[('status','=','active')]"/>
+                <filter string="Inactive" name="filter_inactive" domain="[('status','=','inactive')]"/>
+                <separator/>
+                <filter string="Theory"    name="filter_theory"    domain="[('subject_type','=','theory')]"/>
+                <filter string="Practical" name="filter_practical" domain="[('subject_type','=','practical')]"/>
+                <filter string="Lab"       name="filter_lab"       domain="[('subject_type','=','lab')]"/>
+                <filter string="Elective"  name="filter_elective"  domain="[('subject_type','=','elective')]"/>
+                <separator/>
+                <group expand="1" string="Group By">
+                    <filter name="group_department"    string="Department"    context="{'group_by':'department_id'}"/>
+                    <filter name="group_semester"      string="Semester"      context="{'group_by':'semester'}"/>
+                    <filter name="group_academic_year" string="Academic Year" context="{'group_by':'academic_year'}"/>
+                    <filter name="group_subject_type"  string="Subject Type"  context="{'group_by':'subject_type'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- ═══════════════════════════════════════════════════════════
+         SERVER ACTION: Generate Timetable from Subjects
+    ═══════════════════════════════════════════════════════════ -->
+    <record id="server_action_generate_timetable_from_subjects" model="ir.actions.server">
+        <field name="name">Generate Timetable</field>
+        <field name="model_id" ref="model_student_subject"/>
+        <field name="binding_model_id" ref="model_student_subject"/>
+        <field name="binding_type">action</field>
+        <field name="state">code</field>
+        <field name="code">
+action = model.action_generate_timetable_from_subjects()
+        </field>
+    </record>
+
+    <!-- ═══════════════════════════════════════════════════════════
+         SERVER ACTION: Create User Accounts (Student list)
+    ═══════════════════════════════════════════════════════════ -->
+    <record id="action_student_create_user_account" model="ir.actions.server">
+        <field name="name">Create User Accounts</field>
+        <field name="model_id" ref="model_student_student"/>
+        <field name="binding_model_id" ref="model_student_student"/>
+        <field name="binding_type">action</field>
+        <field name="state">code</field>
+        <field name="code">
+for rec in records:
+    rec.action_create_user_account()
+        </field>
+    </record>
+
+</odoo>

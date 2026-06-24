@@ -1,0 +1,563 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo noupdate="0">
+
+    <!-- ═══════════════════════════════════════════════════════════
+         SERVER ACTIONS
+    ═══════════════════════════════════════════════════════════ -->
+
+    <record id="action_auto_generate_all_exams" model="ir.actions.server">
+        <field name="name">Auto Generate All Exams</field>
+        <field name="model_id" ref="model_college_exam"/>
+        <field name="binding_model_id" ref="model_college_exam"/>
+        <field name="binding_view_types">list</field>
+        <field name="state">code</field>
+        <field name="code">action = model.action_auto_generate_exams()</field>
+    </record>
+
+    <record id="action_auto_generate_timetable" model="ir.actions.server">
+        <field name="name">Auto Generate Timetable</field>
+        <field name="model_id" ref="model_exam_timetable"/>
+        <field name="binding_model_id" ref="model_exam_timetable"/>
+        <field name="binding_view_types">list</field>
+        <field name="state">code</field>
+        <field name="code">action = model.env['college.exam'].action_auto_generate_timetable()</field>
+    </record>
+
+    <record id="action_generate_results_from_timetable" model="ir.actions.server">
+        <field name="name">Generate Results</field>
+        <field name="model_id" ref="model_exam_timetable"/>
+        <field name="binding_model_id" ref="model_exam_timetable"/>
+        <field name="binding_view_types">list</field>
+        <field name="state">code</field>
+        <field name="code">action = records.action_generate_results()</field>
+    </record>
+
+    <record id="action_fix_fail_marks" model="ir.actions.server">
+        <field name="name">Fix All Failing Marks</field>
+        <field name="model_id" ref="model_exam_result"/>
+        <field name="binding_model_id" ref="model_exam_result"/>
+        <field name="binding_view_types">list</field>
+        <field name="state">code</field>
+        <field name="code">action = model.action_fix_fail_marks()</field>
+    </record>
+
+    <!-- FIX: Round ALL existing marks to nearest 0.5 (14.7→14.5, 16.1→16.0) -->
+    <record id="action_fix_existing_marks" model="ir.actions.server">
+        <field name="name">Fix Existing Marks</field>
+        <field name="model_id" ref="model_exam_result"/>
+        <field name="binding_model_id" ref="model_exam_result"/>
+        <field name="binding_view_types">list</field>
+        <field name="state">code</field>
+        <field name="code">action = model.action_fix_existing_marks()</field>
+    </record>
+
+    <record id="action_generate_final_results_bulk" model="ir.actions.server">
+        <field name="name">Generate Final Exam Result</field>
+        <field name="model_id" ref="model_exam_result"/>
+        <field name="binding_model_id" ref="model_exam_result"/>
+        <field name="binding_view_types">list</field>
+        <field name="state">code</field>
+        <field name="code">
+action = model.action_generate_final_results_bulk()
+env['exam.student.semester'].generate_for_all_students()
+        </field>
+    </record>
+
+    <!-- ═══════════════════════════════════════════════════════════
+         EXAM FORM VIEW
+    ═══════════════════════════════════════════════════════════ -->
+    <record id="view_exam_form" model="ir.ui.view">
+        <field name="name">college.exam.form</field>
+        <field name="model">college.exam</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_confirm" type="object" string="Confirm"
+                            invisible="state != 'draft'"/>
+                    <button name="action_done" type="object" string="Mark Done"
+                            invisible="state != 'confirmed'"/>
+                    <button name="action_publish" type="object" string="Publish"
+                            invisible="state != 'done'"/>
+                    <button name="generate_final_result" type="object"
+                            string="Generate Final Result" class="btn-primary"
+                            invisible="state != 'published'"/>
+                    <button name="%(action_hall_ticket)d"
+                            string="Generate Hall Tickets" type="action"
+                            class="btn-primary" invisible="state != 'published'"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="academic_year"/>
+                        <field name="department_id"/>
+                        <field name="semester"/>
+                        <field name="class_ids" widget="many2many_tags"/>
+                        <field name="exam_type"/>
+                        <field name="exam_duration"/>
+                        <field name="state"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- ═══════════════════════════════════════════════════════════
+         EXAM LIST VIEW
+    ═══════════════════════════════════════════════════════════ -->
+    <record id="view_exam_list" model="ir.ui.view">
+        <field name="name">college.exam.list</field>
+        <field name="model">college.exam</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="semester"/>
+                <field name="exam_type"/>
+                <field name="state"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ═══════════════════════════════════════════════════════════
+         EXAM TIMETABLE VIEWS
+    ═══════════════════════════════════════════════════════════ -->
+    <record id="view_exam_timetable_list" model="ir.ui.view">
+        <field name="name">exam.timetable.list</field>
+        <field name="model">exam.timetable</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="exam_id"/>
+                <field name="subject_id"/>
+                <field name="faculty_id"/>
+                <field name="exam_date"/>
+                <field name="start_time"/>
+                <field name="end_time"/>
+                <field name="room_number"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ═══════════════════════════════════════════════════════════
+         EXAM RESULT FORM — KEY CHANGES HERE
+    ═══════════════════════════════════════════════════════════ -->
+    <record id="view_exam_result_form" model="ir.ui.view">
+        <field name="name">exam.result.form</field>
+        <field name="model">exam.result</field>
+        <field name="arch" type="xml">
+            <form string="Create Result">
+                <header>
+                    <button name="%(action_exam_result_pdf)d"
+                            string="Print Result"
+                            type="action"
+                            class="btn-success"/>
+                </header>
+                <sheet>
+                    <field name="available_subject_ids" invisible="1"/>
+
+                    <group>
+                        <group>
+                            <field name="exam_id" string="Exam"/>
+                            <!--
+                                Filter by Subject:
+                                1. First SAVE the record (click the cloud/save button)
+                                2. Then select a subject here to see only that subject's rows
+                                3. Clear the filter to see all subjects again
+                                Marks entered for other subjects are ALWAYS safe.
+                            -->
+                            <field name="subject_id"
+                                   string="Filter by Subject"
+                                   options="{'no_create': True}"
+                                   domain="[('id', 'in', available_subject_ids)]"
+                                   placeholder="Save first, then filter by subject…"/>
+                        </group>
+                        <group>
+                            <field name="subject_display" string="All Subjects" readonly="1"/>
+                        </group>
+                    </group>
+
+                    <separator string="SUBJECTS AND MARKS"/>
+
+                    <field name="result_line_ids">
+                        <list editable="bottom" string="Result Lines"
+                              decoration-danger="status == 'fail'">
+                            <field name="pen_number" string="PEN Number" readonly="1"/>
+                            <field name="student_id" string="Student"/>
+
+                            <field name="subject_id"
+                                   string="Subject"
+                                   domain="[('id', 'in', parent.available_subject_ids)]"
+                                   options="{'no_create': True}"/>
+
+                            <field name="marks_obtained"
+                                   string="Marks Obtained"
+                                   widget="float"
+                                   digits="[6, 1]"/>
+
+                            <field name="total_marks"
+                                   string="Total Marks"
+                                   readonly="1"
+                                   widget="float"
+                                   digits="[6, 1]"/>
+
+                            <field name="percentage"
+                                   string="Percentage"
+                                   readonly="1"
+                                   widget="float"
+                                   digits="[5, 1]"/>
+
+                            <field name="status"
+                                   widget="badge"
+                                   decoration-success="status == 'pass'"
+                                   decoration-danger="status == 'fail'"/>
+                        </list>
+                    </field>
+
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_exam_result_list" model="ir.ui.view">
+        <field name="name">exam.result.list</field>
+        <field name="model">exam.result</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="exam_id"/>
+                <field name="result_status"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_exam_result_line_form" model="ir.ui.view">
+        <field name="name">exam.result.line.form</field>
+        <field name="model">exam.result.line</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <field name="subject_id" readonly="1"/>
+                        <field name="marks_obtained" digits="[6, 1]"/>
+                        <field name="total_marks" readonly="1" digits="[6, 1]"/>
+                        <field name="percentage" readonly="1" digits="[5, 1]"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- ═══════════════════════════════════════════════════════════
+         GRAPH / PIVOT VIEWS
+    ═══════════════════════════════════════════════════════════ -->
+    <record id="view_exam_result_graph" model="ir.ui.view">
+        <field name="name">exam.result.graph</field>
+        <field name="model">exam.result</field>
+        <field name="arch" type="xml">
+            <graph string="Exam Performance">
+                <field name="subject_id"/>
+                <field name="percentage" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="view_exam_result_pivot" model="ir.ui.view">
+        <field name="name">exam.result.pivot</field>
+        <field name="model">exam.result</field>
+        <field name="arch" type="xml">
+            <pivot>
+                <field name="subject_id" type="row"/>
+                <field name="percentage" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <!-- ═══════════════════════════════════════════════════════════
+         FINAL RESULT VIEWS (unchanged)
+    ═══════════════════════════════════════════════════════════ -->
+    <record id="view_final_result_list" model="ir.ui.view">
+        <field name="name">exam.final.result.list</field>
+        <field name="model">exam.final.result</field>
+        <field name="arch" type="xml">
+            <list default_group_by="semester">
+                <field name="semester" column_invisible="1"/>
+                <field name="student_id"/>
+                <field name="subject_id"/>
+                <field name="internal_marks" sum="Total Internal"/>
+                <field name="external_marks" sum="Total External"/>
+                <field name="practical_marks" sum="Total Practical"/>
+                <field name="final_marks" string="Total Marks" sum="Grand Total"/>
+                <field name="percentage" string="%" widget="float" digits="[6,2]"/>
+                <field name="grade"/>
+                <field name="sgpa" string="SGPA"/>
+                <field name="cgpa" string="CGPA"/>
+                <field name="status" widget="badge"
+                       decoration-success="status == 'pass'"
+                       decoration-danger="status == 'fail'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_final_result_student_list" model="ir.ui.view">
+        <field name="name">exam.final.result.student.list</field>
+        <field name="model">exam.final.result</field>
+        <field name="priority">20</field>
+        <field name="arch" type="xml">
+            <list string="My Final Results"
+                  decoration-danger="status == 'fail'"
+                  decoration-success="status == 'pass'">
+                <header>
+                    <button name="%(student_management.action_gtu_marksheet)d"
+                            type="action" string="Print Marksheet" class="btn-primary"/>
+                </header>
+                <field name="semester" string="Semester" optional="show"/>
+                <field name="subject_id" string="Subject"/>
+                <field name="internal_marks" string="Internal (30)" sum="Total Internal"/>
+                <field name="external_marks" string="External (70)" sum="Total External"/>
+                <field name="practical_marks" string="Practical (50)" sum="Total Practical"/>
+                <field name="final_marks" string="Total Marks" sum="Grand Total"/>
+                <field name="percentage" string="%" widget="float" digits="[6,2]"/>
+                <field name="grade" string="Grade"/>
+                <field name="grade_points" string="GP"/>
+                <field name="credits" string="Credits"/>
+                <field name="sgpa" string="SGPA" widget="float" digits="[6,2]"/>
+                <field name="cgpa" string="CGPA" widget="float" digits="[6,2]"/>
+                <field name="status" widget="badge"
+                       decoration-success="status == 'pass'"
+                       decoration-danger="status == 'fail'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_final_result_form" model="ir.ui.view">
+        <field name="name">exam.final.result.form</field>
+        <field name="model">exam.final.result</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <field name="status"      invisible="1"/>
+                    <field name="sgpa"        invisible="1"/>
+                    <field name="cgpa"        invisible="1"/>
+                    <field name="semester"    invisible="1"/>
+                    <field name="percentage"  invisible="1"/>
+                    <field name="grade"       invisible="1"/>
+                    <field name="final_marks" invisible="1"/>
+
+                    <div style="border:2px solid #333; font-family:Arial,sans-serif; max-width:860px; margin:0 auto;">
+                        <div style="background:#1a1a6e; color:white; text-align:center; padding:14px 10px;">
+                            <div style="font-size:18px; font-weight:bold; letter-spacing:1px;">GUJARAT TECHNOLOGICAL UNIVERSITY</div>
+                            <div style="font-size:12px; margin-top:3px; opacity:0.85;">Ahmedabad — Semester Result Card</div>
+                        </div>
+                        <table width="100%" style="border-collapse:collapse; border-bottom:2px solid #333;">
+                            <tr>
+                                <td style="padding:8px 14px; width:50%; border-right:1px solid #ccc; vertical-align:top;">
+                                    <b>Name:</b><br/>
+                                    <field name="student_id" readonly="1" nolabel="1" options="{'no_open':True}" style="font-weight:bold; font-size:14px;"/>
+                                </td>
+                                <td style="padding:8px 14px; width:50%; vertical-align:top;">
+                                    <b>Enrollment No.:</b><br/>
+                                    <field name="student_id" string=" " readonly="1" nolabel="1" options="{'no_open':True}"/>
+                                </td>
+                            </tr>
+                            <tr style="border-top:1px solid #ccc;">
+                                <td style="padding:8px 14px; border-right:1px solid #ccc;">
+                                    <b>Department:</b>&#160;
+                                    <field name="department_id" readonly="1" nolabel="1" options="{'no_open':True}"/>
+                                </td>
+                                <td style="padding:8px 14px;">
+                                    <b>Semester:</b>&#160;
+                                    <field name="semester" readonly="1" nolabel="1"/>
+                                </td>
+                            </tr>
+                            <tr style="border-top:1px solid #ccc;">
+                                <td style="padding:8px 14px; border-right:1px solid #ccc;">
+                                    <b>Exam:</b>&#160;
+                                    <field name="exam_id" readonly="1" nolabel="1" options="{'no_open':True}"/>
+                                </td>
+                                <td style="padding:8px 14px;">
+                                    <b>Subject:</b>&#160;
+                                    <field name="subject_id" readonly="1" nolabel="1" options="{'no_open':True}"/>
+                                </td>
+                            </tr>
+                        </table>
+                        <table width="100%" style="border-collapse:collapse; border-bottom:2px solid #333;">
+                            <thead>
+                                <tr style="background:#1a1a6e; color:white; text-align:center;">
+                                    <th style="padding:9px; border:1px solid #555;">Internal Marks (30)</th>
+                                    <th style="padding:9px; border:1px solid #555;">External Marks (70)</th>
+                                    <th style="padding:9px; border:1px solid #555;">Practical Marks (50)</th>
+                                    <th style="padding:9px; border:1px solid #555;">Total Marks (150)</th>
+                                    <th style="padding:9px; border:1px solid #555;">Percentage (%)</th>
+                                    <th style="padding:9px; border:1px solid #555;">Grade</th>
+                                    <th style="padding:9px; border:1px solid #555;">Result</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr style="text-align:center; font-size:15px;">
+                                    <td style="padding:10px; border:1px solid #ccc;"><field name="internal_marks" readonly="1" nolabel="1"/></td>
+                                    <td style="padding:10px; border:1px solid #ccc;"><field name="external_marks" readonly="1" nolabel="1"/></td>
+                                    <td style="padding:10px; border:1px solid #ccc;"><field name="practical_marks" readonly="1" nolabel="1"/></td>
+                                    <td style="padding:10px; border:1px solid #ccc; font-weight:bold; color:#1a1a6e; font-size:17px;"><field name="final_marks" readonly="1" nolabel="1"/></td>
+                                    <td style="padding:10px; border:1px solid #ccc;"><field name="percentage" readonly="1" nolabel="1" digits="[6,2]"/></td>
+                                    <td style="padding:10px; border:1px solid #ccc; font-weight:bold; font-size:17px; color:#1a1a6e;"><field name="grade" readonly="1" nolabel="1"/></td>
+                                    <td style="padding:10px; border:1px solid #ccc;">
+                                        <field name="status" readonly="1" nolabel="1" widget="badge"
+                                               decoration-success="status == 'pass'"
+                                               decoration-danger="status == 'fail'"/>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <table width="100%" style="border-collapse:collapse; border-bottom:2px solid #333; background:#f4f6fb;">
+                            <tr style="text-align:center;">
+                                <td style="padding:12px; border-right:1px solid #ccc; width:50%;">
+                                    <span style="font-size:13px; color:#555;">SGPA (This Semester)</span><br/>
+                                    <field name="sgpa" readonly="1" nolabel="1" style="font-size:22px; font-weight:bold; color:#1a1a6e;"/>
+                                </td>
+                                <td style="padding:12px; width:50%;">
+                                    <span style="font-size:13px; color:#555;">CGPA (Cumulative)</span><br/>
+                                    <field name="cgpa" readonly="1" nolabel="1" style="font-size:22px; font-weight:bold; color:#1a1a6e;"/>
+                                </td>
+                            </tr>
+                        </table>
+                        <div invisible="status != 'pass'" style="text-align:center; padding:13px 10px; background:#e8f5e9; border-bottom:2px solid #2e7d32;">
+                            <span style="color:#2e7d32; font-size:16px; font-weight:bold;">&#127881; Congratulation!! You have passed this exam.</span>
+                        </div>
+                        <div invisible="status != 'fail'" style="text-align:center; padding:13px 10px; background:#ffebee; border-bottom:2px solid #c62828;">
+                            <span style="color:#c62828; font-size:15px; font-weight:bold;">You have not passed this exam. Please appear for re-examination.</span>
+                        </div>
+                        <div style="text-align:center; padding:8px; background:#fafafa; font-size:11px; color:#888;">
+                            This is a computer generated provisional result.
+                        </div>
+                    </div>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- ═══════════════════════════════════════════════════════════
+         STUDENT SEMESTER RESULT VIEWS
+    ═══════════════════════════════════════════════════════════ -->
+    <record id="view_student_semester_list" model="ir.ui.view">
+        <field name="name">exam.student.semester.list</field>
+        <field name="model">exam.student.semester</field>
+        <field name="arch" type="xml">
+            <list string="My Results" create="false" edit="false" delete="false"
+                  decoration-success="overall_status == 'pass'"
+                  decoration-danger="overall_status == 'fail'">
+                <field name="semester" string="Semester"/>
+                <field name="total_subjects" string="Subjects"/>
+                <field name="total_marks" string="Total Marks"/>
+                <field name="max_marks" string="Max Marks"/>
+                <field name="percentage" string="%" digits="[6,2]"/>
+                <field name="sgpa" string="SGPA" digits="[6,2]"/>
+                <field name="cgpa" string="CGPA" digits="[6,2]"/>
+                <field name="backlogs" string="Backlogs"/>
+                <field name="overall_status" string="Status" widget="badge"
+                       decoration-success="overall_status == 'pass'"
+                       decoration-danger="overall_status == 'fail'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_student_semester_form" model="ir.ui.view">
+        <field name="name">exam.student.semester.form</field>
+        <field name="model">exam.student.semester</field>
+        <field name="arch" type="xml">
+            <form create="false" edit="false">
+                <sheet>
+                    <field name="overall_status" invisible="1"/>
+                    <div style="border:2px solid #333; font-family:Arial,sans-serif; max-width:960px; margin:0 auto;">
+                        <div style="background:#1a1a6e; color:white; text-align:center; padding:14px 10px;">
+                            <div style="font-size:18px; font-weight:bold; letter-spacing:1px;">GUJARAT TECHNOLOGICAL UNIVERSITY</div>
+                            <div style="font-size:12px; margin-top:3px; opacity:0.85;">Ahmedabad — Semester Result Card</div>
+                        </div>
+                        <table width="100%" style="border-collapse:collapse; border-bottom:2px solid #333;">
+                            <tr>
+                                <td style="padding:8px 14px; width:50%; border-right:1px solid #ccc;">
+                                    <b>Name:</b>&#160;
+                                    <field name="student_id" readonly="1" nolabel="1" options="{'no_open':True}"/>
+                                </td>
+                                <td style="padding:8px 14px; width:50%;">
+                                    <b>Department:</b>&#160;
+                                    <field name="department_id" readonly="1" nolabel="1" options="{'no_open':True}"/>
+                                </td>
+                            </tr>
+                            <tr style="border-top:1px solid #ccc;">
+                                <td style="padding:8px 14px; border-right:1px solid #ccc;">
+                                    <b>Semester:</b>&#160;
+                                    <field name="semester" readonly="1" nolabel="1"/>
+                                </td>
+                                <td style="padding:8px 14px;">
+                                    <b>Total Subjects:</b>&#160;
+                                    <field name="total_subjects" readonly="1" nolabel="1"/>
+                                </td>
+                            </tr>
+                        </table>
+                        <div style="padding:10px;">
+                            <field name="result_line_ids" readonly="1" nolabel="1">
+                                <list string="Subject Results" create="false" edit="false" delete="false">
+                                    <field name="subject_id" string="Subject"/>
+                                    <field name="internal_marks" string="Internal (30)"/>
+                                    <field name="external_marks" string="External (70)"/>
+                                    <field name="practical_marks" string="Practical (50)"/>
+                                    <field name="final_marks" string="Total (150)"/>
+                                    <field name="percentage" string="%" digits="[6,2]"/>
+                                    <field name="grade" string="Grade"/>
+                                    <field name="credits" string="Credits"/>
+                                    <field name="grade_points" string="GP"/>
+                                </list>
+                            </field>
+                        </div>
+                        <table width="100%" style="border-collapse:collapse; border-top:2px solid #333; background:#f4f6fb;">
+                            <tr style="text-align:center;">
+                                <td style="padding:12px; border-right:1px solid #ccc; width:25%;">
+                                    <span style="font-size:12px; color:#555;">Total Marks</span><br/>
+                                    <field name="total_marks" readonly="1" nolabel="1" style="font-size:20px; font-weight:bold;"/>
+                                </td>
+                                <td style="padding:12px; border-right:1px solid #ccc; width:25%;">
+                                    <span style="font-size:12px; color:#555;">Percentage</span><br/>
+                                    <field name="percentage" readonly="1" nolabel="1" digits="[6,2]" style="font-size:20px; font-weight:bold;"/>
+                                </td>
+                                <td style="padding:12px; border-right:1px solid #ccc; width:25%;">
+                                    <span style="font-size:12px; color:#555;">SGPA</span><br/>
+                                    <field name="sgpa" readonly="1" nolabel="1" style="font-size:22px; font-weight:bold; color:#1a1a6e;"/>
+                                </td>
+                                <td style="padding:12px; border-right:1px solid #ccc; width:20%;">
+                                    <span style="font-size:12px; color:#555;">CGPA</span><br/>
+                                    <field name="cgpa" readonly="1" nolabel="1" style="font-size:22px; font-weight:bold; color:#1a1a6e;"/>
+                                </td>
+                                <td style="padding:12px; width:5%;">
+                                    <span style="font-size:12px; color:#555;">Result</span><br/>
+                                    <field name="overall_status" readonly="1" nolabel="1" widget="badge"
+                                           decoration-success="overall_status == 'pass'"
+                                           decoration-danger="overall_status == 'fail'"/>
+                                </td>
+                            </tr>
+                        </table>
+                        <div invisible="overall_status != 'pass'" style="text-align:center; padding:13px; background:#e8f5e9; border-top:2px solid #2e7d32;">
+                            <span style="color:#2e7d32; font-size:16px; font-weight:bold;">&#127881; Congratulation!! You have passed this exam.</span>
+                        </div>
+                        <div invisible="overall_status != 'fail'" style="text-align:center; padding:13px; background:#ffebee; border-top:2px solid #c62828;">
+                            <span style="color:#c62828; font-size:15px; font-weight:bold;">
+                                You have not passed this exam. Backlog subjects:&#160;
+                                <field name="backlogs" readonly="1" nolabel="1"/>
+                            </span>
+                        </div>
+                        <div style="text-align:center; padding:8px; background:#fafafa; border-top:1px solid #ddd; font-size:11px; color:#888;">
+                            This is a computer generated provisional result.
+                        </div>
+                    </div>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_student_semester_result" model="ir.actions.act_window">
+        <field name="name">My Results</field>
+        <field name="res_model">exam.student.semester</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('student_id.user_id','=',uid)]</field>
+        <field name="view_ids" eval="[(5,0,0),(0,0,{'view_mode':'list','view_id':ref('view_student_semester_list')}),(0,0,{'view_mode':'form','view_id':ref('view_student_semester_form')})]"/>
+        <field name="context">{'create': False}</field>
+    </record>
+
+</odoo>

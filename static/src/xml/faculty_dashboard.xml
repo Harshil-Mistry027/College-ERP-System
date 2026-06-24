@@ -1,0 +1,245 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+<t t-name="faculty_dashboard_template">
+<div class="fac-dashboard">
+
+    <!-- TOP WELCOME BAR -->
+    <div class="fac-topbar">
+        <div class="fac-welcome">
+            <i class="fa fa-chalkboard-teacher fac-welcome-icon"/>
+            <span>Welcome back, </span>
+            <strong t-esc="state.faculty ? state.faculty.name : 'Faculty'"/>
+            <span> !</span>
+        </div>
+        <t t-if="state.all_faculty.length > 0">
+            <div class="fac-selector-wrap">
+                <i class="fa fa-user-circle" style="margin-right:6px;color:#6366f1;"/>
+                <select class="fac-selector" t-on-change="onFacultyChange">
+                    <t t-foreach="state.all_faculty" t-as="f" t-key="f.id">
+                        <option t-att-value="f.id"
+                                t-att-selected="f.id === state.selected_faculty_id">
+                            <t t-esc="f.name"/>
+                        </option>
+                    </t>
+                </select>
+            </div>
+        </t>
+    </div>
+
+    <!-- KPI CARDS ROW -->
+    <div class="fac-kpi-row">
+        <div class="fac-kpi-card">
+            <div class="fac-kpi-icon" style="background:rgba(99,102,241,0.15);">
+                <i class="fa fa-user-circle" style="color:#6366f1;"/>
+            </div>
+            <div class="fac-kpi-body">
+                <div class="fac-kpi-label">TODAY'S STATUS</div>
+                <div class="fac-kpi-badge"
+                     t-att-style="'background:' + statusColor + '22; color:' + statusColor + '; border:1.5px solid ' + statusColor">
+                    <t t-esc="state.today_status"/>
+                </div>
+            </div>
+        </div>
+        <div class="fac-kpi-card">
+            <div class="fac-kpi-icon" style="background:rgba(16,185,129,0.15);">
+                <i class="fa fa-sign-in" style="color:#10b981;"/>
+            </div>
+            <div class="fac-kpi-body">
+                <div class="fac-kpi-label">CHECK IN</div>
+                <div class="fac-kpi-val" t-esc="state.check_in"/>
+            </div>
+        </div>
+        <div class="fac-kpi-card">
+            <div class="fac-kpi-icon" style="background:rgba(239,68,68,0.15);">
+                <i class="fa fa-sign-out" style="color:#ef4444;"/>
+            </div>
+            <div class="fac-kpi-body">
+                <div class="fac-kpi-label">CHECK OUT</div>
+                <div class="fac-kpi-val" t-esc="state.check_out"/>
+            </div>
+        </div>
+        <div class="fac-kpi-card">
+            <div class="fac-kpi-icon" style="background:rgba(168,85,247,0.15);">
+                <i class="fa fa-clock-o" style="color:#a855f7;"/>
+            </div>
+            <div class="fac-kpi-body">
+                <div class="fac-kpi-label">TODAY'S HOURS</div>
+                <div class="fac-kpi-val" t-esc="state.today_hours"/>
+            </div>
+        </div>
+        <div class="fac-kpi-card">
+            <div class="fac-kpi-icon" style="background:rgba(20,184,166,0.15);">
+                <i class="fa fa-calendar-check-o" style="color:#14b8a6;"/>
+            </div>
+            <div class="fac-kpi-body">
+                <div class="fac-kpi-label">WORKING DAYS</div>
+                <div class="fac-kpi-val">
+                    <t t-esc="state.working_days"/>
+                    <span class="fac-kpi-sub"> / <t t-esc="state.total_working_days"/> days</span>
+                </div>
+            </div>
+        </div>
+        <div class="fac-kpi-card">
+            <div class="fac-kpi-icon" style="background:rgba(245,158,11,0.15);">
+                <i class="fa fa-pie-chart" style="color:#f59e0b;"/>
+            </div>
+            <div class="fac-kpi-body">
+                <div class="fac-kpi-label">ATTENDANCE %</div>
+                <div class="fac-kpi-val"
+                     t-att-style="'color:' + (state.attendance_pct >= 75 ? '#10b981' : '#ef4444')">
+                    <t t-esc="state.attendance_pct"/>%
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN: Calendar + Sidebar -->
+    <div class="fac-main">
+
+        <!-- CALENDAR -->
+        <div class="fac-calendar-card">
+            <div class="fac-cal-header">
+                <button class="fac-cal-nav" t-on-click="prevMonth">&#8249;</button>
+                <span class="fac-cal-title" t-esc="monthLabel"/>
+                <button class="fac-cal-nav" t-on-click="nextMonth">&#8250;</button>
+                <div class="fac-cal-legend">
+                    <span class="fac-leg-dot" style="background:#10b981;"/> Present
+                    <span class="fac-leg-dot" style="background:#ef4444;"/> Absent
+                    <span class="fac-leg-dot" style="background:#e5e7eb;"/> Off Day
+                    <span class="fac-leg-dot" style="background:#f1f5f9;border:1px solid #cbd5e1;"/> No Record
+                </div>
+            </div>
+
+            <div class="fac-cal-grid fac-cal-weekdays">
+                <div>MON</div><div>TUE</div><div>WED</div>
+                <div>THU</div><div>FRI</div><div>SAT</div><div>SUN</div>
+            </div>
+
+            <div class="fac-cal-grid fac-cal-days">
+                <t t-foreach="state.calendar_days" t-as="day" t-key="day_index">
+                    <div t-att-class="'fac-cal-day'
+                        + (day.current_month ? '' : ' fac-cal-other')
+                        + (day.isToday ? ' fac-cal-today' : '')
+                        + (day.status === 'present'   ? ' fac-cal-present'   : '')
+                        + (day.status === 'absent' and day.current_month and !day.is_weekend ? ' fac-cal-absent' : '')
+                        + (day.is_weekend             ? ' fac-cal-off'       : '')
+                        + (day.status === 'future'    ? ' fac-cal-future'    : '')
+                        + (day.status === 'no_record' ? ' fac-cal-norecord'  : '')">
+                        <span class="fac-day-num" t-esc="day.day or ''"/>
+                        <t t-if="day.current_month and day.status === 'present'">
+                            <span class="fac-day-badge fac-badge-present">Present</span>
+                        </t>
+                        <t t-elif="day.current_month and !day.is_weekend and day.status === 'absent'">
+                            <span class="fac-day-badge fac-badge-absent">Absent</span>
+                        </t>
+                        <t t-elif="day.current_month and day.is_weekend">
+                            <span class="fac-day-badge fac-badge-off">Off</span>
+                        </t>
+                        <!-- no_record days show nothing — blank grey cell -->
+                    </div>
+                </t>
+            </div>
+        </div>
+
+        <!-- SIDEBAR -->
+        <div class="fac-sidebar">
+
+            <!-- Profile Card -->
+            <div class="fac-profile-card">
+                <div class="fac-profile-avatar">
+                    <t t-if="state.faculty and state.faculty.image_1920">
+                        <img t-att-src="'data:image/png;base64,' + state.faculty.image_1920"
+                             style="width:56px;height:56px;border-radius:50%;object-fit:cover;"/>
+                    </t>
+                    <t t-else="">
+                        <div class="fac-avatar-placeholder">
+                            <i class="fa fa-user" style="font-size:28px;color:#6366f1;"/>
+                        </div>
+                    </t>
+                </div>
+                <div class="fac-profile-info">
+                    <div class="fac-profile-name" t-esc="state.faculty ? state.faculty.name : '-'"/>
+                    <div class="fac-profile-role" t-esc="designationLabel"/>
+                    <div class="fac-profile-dept"
+                         t-esc="state.faculty and state.faculty.department_id ? state.faculty.department_id[1] : ''"/>
+                </div>
+            </div>
+
+            <!-- Monthly Stats -->
+            <div class="fac-stats-card">
+                <div class="fac-stats-title">
+                    <i class="fa fa-bar-chart" style="margin-right:6px;color:#6366f1;"/>
+                    <t t-esc="monthLabel"/>
+                </div>
+
+                <!-- No record months show a message instead of 0s -->
+                <t t-if="state.month_work_days === 0 and state.month_present === 0">
+                    <div style="text-align:center;padding:20px 0;color:#94a3b8;font-size:13px;">
+                        <i class="fa fa-calendar-times-o" style="font-size:24px;display:block;margin-bottom:8px;"/>
+                        No attendance records for this month
+                    </div>
+                </t>
+                <t t-else="">
+                    <div class="fac-stats-row">
+                        <div class="fac-stat-item fac-stat-green">
+                            <div class="fac-stat-val" t-esc="state.month_present"/>
+                            <div class="fac-stat-lbl">Present</div>
+                        </div>
+                        <div class="fac-stat-item fac-stat-red">
+                            <div class="fac-stat-val" t-esc="state.month_absent"/>
+                            <div class="fac-stat-lbl">Absent</div>
+                        </div>
+                        <div class="fac-stat-item fac-stat-blue">
+                            <div class="fac-stat-val" t-esc="state.month_work_days"/>
+                            <div class="fac-stat-lbl">Work Days</div>
+                        </div>
+                    </div>
+                    <div class="fac-pct-bar-wrap">
+                        <div class="fac-pct-label">
+                            Attendance Rate:
+                            <strong t-att-style="'color:' + (state.month_pct >= 75 ? '#10b981' : '#ef4444')">
+                                <t t-esc="state.month_pct"/>%
+                            </strong>
+                        </div>
+                        <div class="fac-pct-bar-bg">
+                            <div class="fac-pct-bar-fill"
+                                 t-att-style="'width:' + state.month_pct + '%; background:' + (state.month_pct >= 75 ? '#10b981' : '#ef4444')"/>
+                        </div>
+                    </div>
+                </t>
+            </div>
+
+            <!-- Recent Attendance -->
+            <div class="fac-recent-card">
+                <div class="fac-stats-title">
+                    <i class="fa fa-history" style="margin-right:6px;color:#6366f1;"/>
+                    Recent Attendance
+                </div>
+                <t t-foreach="state.attendance_records.slice(0, 8)" t-as="rec" t-key="rec_index">
+                    <div class="fac-recent-row">
+                        <span class="fac-recent-date" t-esc="rec.date"/>
+                        <span class="fac-recent-time">
+                            <i class="fa fa-sign-in" style="color:#10b981;margin-right:3px;"/>
+                            <t t-esc="rec.check_in ? rec.check_in.slice(11,16) : '--:--'"/>
+                        </span>
+                        <span class="fac-recent-time">
+                            <i class="fa fa-sign-out" style="color:#ef4444;margin-right:3px;"/>
+                            <t t-esc="rec.check_out ? rec.check_out.slice(11,16) : '--:--'"/>
+                        </span>
+                    </div>
+                </t>
+                <t t-if="state.attendance_records.length === 0">
+                    <div style="text-align:center;color:#9ca3af;padding:16px;font-size:13px;">
+                        No attendance records found
+                    </div>
+                </t>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+</t>
+
+</templates>

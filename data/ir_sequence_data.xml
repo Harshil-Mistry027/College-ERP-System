@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo noupdate="1">
+        <record id="student_sequence" model="ir.sequence">
+            <field name="name">Student Sequence</field>
+            <field name="code">student.custom.sequence</field>
+            <field name="prefix">STD</field>
+            <field name="padding">5</field>
+            <field name="number_increment">1</field>
+        </record>
+
+        <record id="seq_student_fee" model="ir.sequence">
+            <field name="name">Student Fee</field>
+            <field name="code">student.fee</field>
+            <field name="prefix">FEE/</field>
+            <field name="padding">5</field>
+        </record>
+
+        <record id="seq_school_faculty" model="ir.sequence">
+            <field name="name">Faculty ID</field>
+            <field name="code">school.faculty</field>
+            <field name="prefix">FAC</field>
+            <field name="padding">4</field>
+        </record>
+
+        <record id="seq_faculty_barcode" model="ir.sequence">
+            <field name="name">Faculty Barcode</field>
+            <field name="code">faculty.barcode</field>
+            <field name="prefix">FC</field>
+            <field name="padding">5</field>
+            <field name="number_increment">1</field>
+        </record>
+
+</odoo>

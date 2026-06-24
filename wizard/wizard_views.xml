@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<odoo noupdate="0">
+    <record id="send_student_email_view_form" model="ir.ui.view">
+        <field name="name">Send student email form view</field>
+        <field name="model">send.student.email</field>
+        <field name="arch" type="xml">
+            <form>
+                <group>
+                    <group>
+                        <field name="email_from"/>
+                        <field name="email_to"/>
+                        <field name="email_subject"/>
+                        <field name="email_body"/>
+                    </group>
+                </group>
+                <footer>
+                    <button name="action_send_email" string="Send Email" type="object" class="btn-primary"/>
+                    <button special="cancel" string="Cancel" class="btn-danger"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="send_student_email_action" model="ir.actions.act_window">
+        <field name="name">Send Email</field>
+        <field name="res_model">send.student.email</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

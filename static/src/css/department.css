@@ -1,0 +1,57 @@
+
+/* ─── Rows ──────────────────────────────────────────────────────────── */
+.o_list_view .o_list_table tbody .o_data_row td {
+    padding: 12px 12px !important;
+    font-size: 13.5px !important;
+    vertical-align: middle !important;
+    border-bottom: 1px solid #e8edf3 !important;
+}
+
+.o_list_view .o_list_table tbody .o_data_row:nth-child(odd) td {
+    background-color: #f4f7fc !important;
+}
+
+.o_list_view .o_list_table tbody .o_data_row:nth-child(even) td {
+    background-color: #ffffff !important;
+}
+
+.o_list_view .o_list_table tbody .o_data_row:hover td {
+    background-color: #dce8f8 !important;
+    transition: background-color 0.2s ease !important;
+}
+
+/* ─── Department Name column ────────────────────────────────────────── */
+.o_list_view .o_list_table tbody .o_data_row td:nth-child(2) {
+    font-weight: 700 !important;
+    color: #1e3a5f !important;
+    font-size: 14px !important;
+}
+
+/* ─── Department Code - pill badge ──────────────────────────────────── */
+.o_list_view .o_list_table tbody .o_data_row td:nth-child(3) .o_field_widget {
+    background-color: #e3ecfa !important;
+    color: #1a4fa0 !important;
+    border-radius: 20px !important;
+    padding: 3px 12px !important;
+    font-weight: 700 !important;
+    font-size: 12px !important;
+    display: inline-block !important;
+    letter-spacing: 0.5px !important;
+}
+
+/* ─── HOD column ─────────────────────────────────────────────────────── */
+.o_list_view .o_list_table tbody .o_data_row td:nth-child(4) {
+    color: #444 !important;
+    font-style: italic !important;
+}
+
+/* ─── Stat count columns (Faculty, Students, Subjects, Classes) ──────── */
+.o_list_view .o_list_table tbody .o_data_row td:nth-child(5),
+.o_list_view .o_list_table tbody .o_data_row td:nth-child(6),
+.o_list_view .o_list_table tbody .o_data_row td:nth-child(7),
+.o_list_view .o_list_table tbody .o_data_row td:nth-child(8) {
+    text-align: center !important;
+    font-weight: 700 !important;
+    font-size: 14px !important;
+    color: #1a4fa0 !important;
+}

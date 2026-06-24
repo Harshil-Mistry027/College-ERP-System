@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<odoo noupdate="0">
+    <!--Attendance Graph view-->
+    <record id="view_student_attendance_graph" model="ir.ui.view">
+        <field name="name">student.attendance.graph</field>
+        <field name="model">student.attendance.line</field>
+        <field name="arch" type="xml">
+            <graph string="Attendance Dashboard" type="bar">
+                <field name="attendance_value" type="measure"/>
+                <field name="department_id" type="row"/>
+                <field name="class_id" type="row"/>
+                <field name="student_id" type="row"/>
+            </graph>
+        </field>
+    </record>
+
+    <!--Attendance Pivot view-->
+    <record id="view_student_attendance_pivot" model="ir.ui.view">
+        <field name="name">student.attendance.pivot</field>
+        <field name="model">student.attendance.line</field>
+        <field name="arch" type="xml">
+            <pivot string="Attendance Analysis">
+                <field name="student_id" type="row"/>
+                <field name="attendance_table_id" type="row"/>
+                <field name="attendance_value" type="measure" operator="sum"/>
+            </pivot>
+        </field>
+    </record>
+
+    <!-- Attendance Tree View -->
+    <record id="view_student_attendance_tree" model="ir.ui.view">
+        <field name="name">student.attendance.line.tree</field>
+        <field name="model">student.attendance.line</field>
+        <field name="arch" type="xml">
+            <list string="Attendance List">
+                <field name="department_id"/>
+                <field name="class_id"/>
+                <field name="student_id"/>
+                <field name="attendance_table_id"/>
+                <field name="date"/>
+                <field name="attendance_value"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_attendance_kpi" model="ir.ui.view">
+        <field name="name">attendance.kpi.graph</field>
+        <field name="model">student.attendance.line</field>
+        <field name="arch" type="xml">
+            <graph string="Attendance KPI" type="bar">
+                <field name="student_id" type="row"/>
+                <field name="attendance_value" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <!--Attendance Search View-->
+    <record id="view_student_attendance_search" model="ir.ui.view">
+        <field name="name">student.attendance.line.search</field>
+        <field name="model">student.attendance.line</field>
+        <field name="arch" type="xml">
+            <search string="Search Attendance">
+                <field name="student_id"/>
+                <field name="class_id"/>
+                <field name="department_id"/>
+                <field name="subject_id"/>
+                <field name="attendance_table_id"/>
+                <field name="date"/>
+                <separator/>
+                <filter string="Present" name="filter_present"
+                        domain="[('status','=','present')]"/>
+                <filter string="Absent"  name="filter_absent"
+                        domain="[('status','=','absent')]"/>
+                <group expand="0" string="Group By">
+                    <filter string="Subject"
+                            name="group_by_subject"
+                            context="{'group_by':'subject_id'}"/>
+                    <filter string="Subject Semester"
+                            name="group_by_subject_semester"
+                            context="{'group_by':'subject_semester'}"/>
+                    <filter string="Semester"
+                            name="group_by_semester"
+                            context="{'group_by':'semester'}"/>
+                    <filter string="Department"
+                            name="group_by_department"
+                            context="{'group_by':'department_id'}"/>
+                    <filter string="Class"
+                            name="group_by_class"
+                            context="{'group_by':'class_id'}"/>
+                    <filter string="Student"
+                            name="group_by_student"
+                            context="{'group_by':'student_id'}"/>
+                    <filter string="Status"
+                            name="group_by_status"
+                            context="{'group_by':'status'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Student Dashboard client action + menu (sequence 1) -->
+    <record id="action_student_power_dashboard" model="ir.actions.client">
+        <field name="name">Student Dashboard</field>
+        <field name="tag">student_dashboard</field>
+    </record>
+
+    <menuitem id="menu_student_dashboard"
+          name="Student Dashboard"
+          parent="menu_student_attendance"
+          action="action_student_power_dashboard"
+          sequence="1"/>
+
+    <!-- Faculty Dashboard client action + menu (sequence 2 — below Student Dashboard) -->
+    <record id="action_faculty_power_dashboard" model="ir.actions.client">
+        <field name="name">Faculty Dashboard</field>
+        <field name="tag">faculty_dashboard</field>
+    </record>
+
+    <menuitem id="menu_faculty_dashboard"
+              name="Faculty Dashboard"
+              parent="menu_student_attendance"
+              action="action_faculty_power_dashboard"
+              groups="base.group_system,student_management.group_faculty_user"
+              sequence="2"/>
+
+    <!--Action for KPI-->
+    <record id="action_attendance_kpi" model="ir.actions.act_window">
+        <field name="name">Attendance KPI</field>
+        <field name="res_model">student.attendance.line</field>
+        <field name="view_mode">graph</field>
+    </record>
+
+</odoo>

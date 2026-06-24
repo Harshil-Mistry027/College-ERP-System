@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo noupdate="0">
+
+    <record id="view_faculty_attendance_tree" model="ir.ui.view">
+        <field name="name">faculty.attendance.tree</field>
+        <field name="model">faculty.attendance</field>
+        <field name="arch" type="xml">
+            <list create="false" delete="false">
+                <field name="faculty_id"/>
+                <field name="date"/>
+                <field name="check_in"/>
+                <field name="check_out"/>
+                <field name="month"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'check_out'"
+                       decoration-warning="state == 'check_in'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_faculty_attendance_search" model="ir.ui.view">
+        <field name="name">faculty.attendance.search</field>
+        <field name="model">faculty.attendance</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="faculty_id"/>
+                <field name="date"/>
+                <field name="month"/>
+                <separator/>
+                <filter string="Checked In"  name="checked_in"  domain="[('state','=','check_in')]"/>
+                <filter string="Checked Out" name="checked_out" domain="[('state','=','check_out')]"/>
+                <separator/>
+                <group expand="0" string="Group By">
+                    <filter name="group_by_faculty" string="Faculty" context="{'group_by':'faculty_id'}"/>
+                    <filter name="group_by_month"   string="Month"   context="{'group_by':'month'}"/>
+                    <filter name="group_by_date"    string="Date"    context="{'group_by':'date'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_faculty_attendance_graph" model="ir.ui.view">
+        <field name="name">faculty.attendance.graph</field>
+        <field name="model">faculty.attendance</field>
+        <field name="arch" type="xml">
+            <graph string="Faculty Attendance" type="bar">
+                <field name="faculty_id"/>
+                <field name="month"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="view_faculty_attendance_pivot" model="ir.ui.view">
+        <field name="name">faculty.attendance.pivot</field>
+        <field name="model">faculty.attendance</field>
+        <field name="arch" type="xml">
+            <pivot string="Faculty Attendance Analysis">
+                <field name="faculty_id" type="row"/>
+                <field name="month"      type="col"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="faculty_attendance_calendar" model="ir.ui.view">
+        <field name="name">faculty.attendance.calendar</field>
+        <field name="model">faculty.attendance</field>
+        <field name="arch" type="xml">
+            <calendar string="Faculty Attendance" date_start="date" color="faculty_id">
+                <field name="faculty_id"/>
+                <field name="check_in"/>
+                <field name="check_out"/>
+            </calendar>
+        </field>
+    </record>
+
+    <!-- Action for Faculty Attendance Report -->
+    <record id="action_faculty_attendance_list_report" model="ir.actions.act_window">
+        <field name="name">Faculty Attendance Report</field>
+        <field name="res_model">faculty.attendance</field>
+        <field name="view_mode">list,graph,pivot,calendar</field>
+        <field name="search_view_id" ref="view_faculty_attendance_search"/>
+        <field name="context">{'group_by': 'faculty_id'}</field>
+    </record>
+
+</odoo>

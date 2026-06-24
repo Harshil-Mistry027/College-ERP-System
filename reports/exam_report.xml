@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo noupdate="0">
+
+    <!--Hall Ticket template-->
+    <template id="report_hall_ticket">
+        <t t-call="web.basic_layout">
+            <t t-foreach="docs" t-as="exam">
+
+                <!--
+                    Use the Python method get_hall_ticket_students() which handles
+                    all fallback logic reliably server-side:
+                      1. class_ids.student_ids
+                      2. dept + current_semester
+                      3. dept + class.semester
+                -->
+                <t t-set="students" t-value="exam.get_hall_ticket_students()"/>
+
+                <t t-foreach="students" t-as="student">
+                    <div class="page">
+
+                        <!-- OUTER BORDER -->
+                        <div style="border:3px solid black; padding:15px;">
+
+                            <!-- TOP HEADER SECTION -->
+                            <table width="100%" border="1" style="border-collapse:collapse; margin-bottom:15px;">
+                                <tr>
+                                    <td style="text-align:center; padding:10px;" width="70%">
+                                        <h2 style="margin:0;">GUJARAT TECHNOLOGICAL UNIVERSITY</h2>
+                                        <h4 style="margin:5px 0;">MID SEM HALL TICKET</h4>
+                                        <strong><t t-esc="exam.name"/></strong>
+                                    </td>
+                                    <td width="30%" style="text-align:center;">
+                                        <table width="100%" border="1" style="border-collapse:collapse;">
+                                            <tr>
+                                                <td style="padding:5px;"><strong>Seat No.</strong></td>
+                                            </tr>
+                                            <tr>
+                                                <td style="padding:10px; font-size:16px;">
+                                                    <t t-esc="student.student_id"/>
+                                                </td>
+                                            </tr>
+                                        </table>
+                                    </td>
+                                </tr>
+                            </table>
+
+                            <!-- STUDENT DETAILS + IMAGE -->
+                            <table width="100%" border="1" style="border-collapse:collapse; margin-bottom:15px;">
+                                <tr>
+                                    <td width="75%" style="padding:8px;">
+                                        <strong>Student Name:</strong>
+                                        <t t-esc="student.name"/><br/>
+                                        <strong>Enrollment No:</strong>
+                                        <t t-esc="student.student_id"/><br/>
+                                        <strong>Class:</strong>
+                                        <t t-esc="student.class_id.name"/><br/>
+                                        <strong>Academic Year:</strong>
+                                        <t t-esc="exam.academic_year"/>
+                                    </td>
+                                    <td width="25%" style="text-align:center;">
+                                        <img t-if="student.image_1920"
+                                             t-att-src="'/web/image/student.student/%s/image_1920' % student.id"
+                                             style="width:120px; height:140px; border:1px solid black; object-fit:cover;"/>
+                                    </td>
+                                </tr>
+                            </table>
+
+                            <!-- SUBJECT TABLE -->
+                            <table width="100%" border="1" style="border-collapse:collapse; text-align:center;">
+                                <tr style="background:#f2f2f2;">
+                                    <th>Subject</th>
+                                    <th>Date</th>
+                                    <th>Time</th>
+                                    <th>Room</th>
+                                    <th>Invigilator Sign</th>
+                                </tr>
+                                <t t-foreach="exam.timetable_ids" t-as="line">
+                                    <tr>
+                                        <td><t t-esc="line.subject_id.name"/></td>
+                                        <td><t t-esc="line.exam_date"/></td>
+                                        <td>
+                                            <t t-esc="line.start_time"/> -
+                                            <t t-esc="line.end_time"/>
+                                        </td>
+                                        <td><t t-esc="line.room_number"/></td>
+                                        <td style="height:40px;"></td>
+                                    </tr>
+                                </t>
+                            </table>
+
+                            <br/>
+
+                            <!-- INSTRUCTIONS -->
+                            <div style="margin-top:10px;">
+                                1. Students must report 30 minutes before exam time.<br/>
+                                2. Carry Hall Ticket in every exam.
+                            </div>
+
+                            <br/>
+
+                            <!-- SIGNATURE SECTION -->
+                            <table width="100%">
+                                <tr>
+                                    <td style="text-align:left;">
+                                        ___________________________<br/>
+                                        Student Signature
+                                    </td>
+                                    <td style="text-align:right;">
+                                        ___________________________<br/>
+                                        Controller of Examination
+                                    </td>
+                                </tr>
+                            </table>
+
+                        </div>
+                    </div>
+                </t>
+
+            </t>
+        </t>
+    </template>
+
+    <template id="report_exam_result">
+        <t t-call="web.basic_layout">
+            <t t-foreach="docs" t-as="doc">
+                <div class="page">
+                    <h2 style="text-align:center;">Result Report</h2>
+                    <p><strong>Student:</strong> <t t-esc="doc.student_id.name"/></p>
+                    <p><strong>Exam:</strong> <t t-esc="doc.exam_id.name"/></p>
+                    <table border="1" width="100%">
+                        <tr>
+                            <th>Subject</th>
+                            <th>Marks Obtained</th>
+                            <th>Total Marks</th>
+                            <th>Percentage</th>
+                        </tr>
+                        <t t-foreach="doc.result_line_ids" t-as="line">
+                            <tr>
+                                <td><t t-esc="line.subject_id.name"/></td>
+                                <td><t t-esc="line.marks_obtained"/></td>
+                                <td><t t-esc="line.total_marks"/></td>
+                                <td><t t-esc="str(round(line.percentage, 2)) + '%'"/></td>
+                            </tr>
+                        </t>
+                    </table>
+                </div>
+            </t>
+        </t>
+    </template>
+
+    <!--Action for Exam Result-->
+    <record id="action_exam_result_pdf" model="ir.actions.report">
+        <field name="name">Result PDF</field>
+        <field name="model">exam.result</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">student_management.report_exam_result</field>
+        <field name="report_file">student_management.report_exam_result</field>
+    </record>
+
+    <!--Action for Hall Ticket-->
+    <record id="action_hall_ticket" model="ir.actions.report">
+        <field name="name">Hall Ticket</field>
+        <field name="model">college.exam</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">student_management.report_hall_ticket</field>
+        <field name="report_file">student_management.report_hall_ticket</field>
+    </record>
+
+</odoo>

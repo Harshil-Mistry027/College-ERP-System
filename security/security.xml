@@ -1,0 +1,250 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo noupdate="0">
+
+    <!-- =========================
+         GROUPS
+    ========================== -->
+
+    <!-- Student -->
+    <record id="group_student_user" model="res.groups">
+        <field name="name">Student</field>
+        <field name="category_id" ref="base.module_category_hidden"/>
+    </record>
+
+    <!-- Faculty -->
+    <record id="group_faculty_user" model="res.groups">
+        <field name="name">Faculty</field>
+        <field name="category_id" ref="base.module_category_hidden"/>
+    </record>
+
+    <!-- =========================
+         STUDENT RULES (Internal User - group_student_user)
+    ========================== -->
+
+    <!-- Student can see only their own profile -->
+    <record id="rule_student_own_profile" model="ir.rule">
+        <field name="name">Student: Own Profile</field>
+        <field name="model_id" ref="model_student_student"/>
+        <field name="domain_force">[('user_id','=',user.id)]</field>
+        <field name="groups" eval="[(4, ref('student_management.group_student_user'))]"/>
+    </record>
+
+    <!-- Student can see result lines -->
+    <record id="rule_student_result_line" model="ir.rule">
+        <field name="name">Student: Results</field>
+        <field name="model_id" ref="model_exam_result_line"/>
+        <field name="domain_force">[(1,'=',1)]</field>
+        <field name="groups" eval="[(4, ref('student_management.group_student_user'))]"/>
+    </record>
+
+    <!-- Student can see attendance -->
+    <record id="rule_student_attendance" model="ir.rule">
+        <field name="name">Student: Own Attendance Lines</field>
+        <field name="model_id" ref="model_student_attendance_line"/>
+        <field name="domain_force">[('student_id.user_id','=',user.id)]</field>
+        <field name="groups" eval="[(4, ref('student_management.group_student_user'))]"/>
+    </record>
+
+    <!-- Student sees only their own attendance lines -->
+    <record id="rule_student_own_attendance_line" model="ir.rule">
+        <field name="name">Student: Own Attendance Lines</field>
+        <field name="model_id" ref="model_student_attendance_line"/>
+        <field name="domain_force">[('student_id.user_id','=',user.id)]</field>
+        <field name="groups" eval="[(4, ref('student_management.group_student_user'))]"/>
+    </record>
+
+    <!-- Student sees only subjects from their own department -->
+    <record id="rule_student_own_subjects" model="ir.rule">
+        <field name="name">Student: Own Department Subjects</field>
+        <field name="model_id" ref="model_student_subject"/>
+        <field name="domain_force">[('department_id.id','in',[s.department_id.id for s in user.env['student.student'].search([('user_id','=',user.id)])])]</field>
+        <field name="groups" eval="[(4, ref('student_management.group_student_user'))]"/>
+    </record>
+
+    <!-- Student sees only their own department -->
+    <record id="rule_student_own_department" model="ir.rule">
+        <field name="name">Student: Own Department Only</field>
+        <field name="model_id" ref="model_school_department"/>
+        <field name="domain_force">[('id','in',[s.department_id.id for s in user.env['student.student'].search([('user_id','=',user.id)])])]</field>
+        <field name="groups" eval="[(4, ref('student_management.group_student_user'))]"/>
+    </record>
+
+    <!-- Student sees only faculty from their own department -->
+    <record id="rule_student_own_department_faculty" model="ir.rule">
+        <field name="name">Student: Own Department Faculty</field>
+        <field name="model_id" ref="model_school_faculty"/>
+        <field name="domain_force">[('department_id.id','in',[s.department_id.id for s in user.env['student.student'].search([('user_id','=',user.id)])])]</field>
+        <field name="groups" eval="[(4, ref('student_management.group_student_user'))]"/>
+    </record>
+
+    <!-- Student can see only their own fee records -->
+    <record id="rule_student_own_fee" model="ir.rule">
+        <field name="name">Student: Own Fee Records</field>
+        <field name="model_id" ref="model_student_fee"/>
+        <field name="domain_force">[('student_id.user_id','=',user.id)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+        <field name="groups" eval="[(4, ref('student_management.group_student_user'))]"/>
+    </record>
+
+    <!-- Student can see only their own fee line records -->
+    <record id="rule_student_own_fee_line" model="ir.rule">
+        <field name="name">Student: Own Fee Line Records</field>
+        <field name="model_id" ref="model_student_fee_line"/>
+        <field name="domain_force">[('fee_id.student_id.user_id','=',user.id)]</field>
+        <field name="groups" eval="[(4, ref('student_management.group_student_user'))]"/>
+    </record>
+
+    <!-- Student can see only their own class -->
+    <record id="rule_student_own_class" model="ir.rule">
+        <field name="name">Student: Own Class</field>
+        <field name="model_id" ref="model_student_class"/>
+        <field name="domain_force">[('student_ids.user_id','=',user.id)]</field>
+        <field name="groups" eval="[(4, ref('student_management.group_student_user'))]"/>
+    </record>
+
+    <!-- =========================
+         PORTAL STUDENT RULES (Portal User - base.group_portal)
+         These mirror the internal student rules above
+         so portal-type student logins also see only their own data
+    ========================== -->
+
+    <!-- Portal Student: own profile only -->
+    <record id="rule_portal_student_own_profile" model="ir.rule">
+        <field name="name">Portal Student: Own Profile</field>
+        <field name="model_id" ref="model_student_student"/>
+        <field name="domain_force">[('user_id','=',user.id)]</field>
+        <field name="groups" eval="[(4, ref('base.group_portal'))]"/>
+    </record>
+
+    <!-- Portal Student: own attendance lines only -->
+    <record id="rule_portal_student_own_attendance" model="ir.rule">
+        <field name="name">Portal Student: Own Attendance Lines</field>
+        <field name="model_id" ref="model_student_attendance_line"/>
+        <field name="domain_force">[('student_id.user_id','=',user.id)]</field>
+        <field name="groups" eval="[(4, ref('base.group_portal'))]"/>
+    </record>
+
+    <!-- Portal Student: own class only -->
+    <record id="rule_portal_student_own_class" model="ir.rule">
+        <field name="name">Portal Student: Own Class</field>
+        <field name="model_id" ref="model_student_class"/>
+        <field name="domain_force">[('student_ids.user_id','=',user.id)]</field>
+        <field name="groups" eval="[(4, ref('base.group_portal'))]"/>
+    </record>
+
+    <!-- Portal Student: own department only -->
+    <record id="rule_portal_student_own_department" model="ir.rule">
+        <field name="name">Portal Student: Own Department</field>
+        <field name="model_id" ref="model_school_department"/>
+        <field name="domain_force">[('id','in',[s.department_id.id for s in user.env['student.student'].search([('user_id','=',user.id)])])]</field>
+        <field name="groups" eval="[(4, ref('base.group_portal'))]"/>
+    </record>
+
+    <!-- Portal Student: subjects from own department only -->
+    <record id="rule_portal_student_own_subjects" model="ir.rule">
+        <field name="name">Portal Student: Own Department Subjects</field>
+        <field name="model_id" ref="model_student_subject"/>
+        <field name="domain_force">[('department_id.id','in',[s.department_id.id for s in user.env['student.student'].search([('user_id','=',user.id)])])]</field>
+        <field name="groups" eval="[(4, ref('base.group_portal'))]"/>
+    </record>
+
+    <!-- Portal Student: faculty from own department only -->
+    <record id="rule_portal_student_own_faculty" model="ir.rule">
+        <field name="name">Portal Student: Own Department Faculty</field>
+        <field name="model_id" ref="model_school_faculty"/>
+        <field name="domain_force">[('department_id.id','in',[s.department_id.id for s in user.env['student.student'].search([('user_id','=',user.id)])])]</field>
+        <field name="groups" eval="[(4, ref('base.group_portal'))]"/>
+    </record>
+
+    <!-- Portal Student: own fee records only -->
+    <record id="rule_portal_student_own_fee" model="ir.rule">
+        <field name="name">Portal Student: Own Fee Records</field>
+        <field name="model_id" ref="model_student_fee"/>
+        <field name="domain_force">[('student_id.user_id','=',user.id)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+        <field name="groups" eval="[(4, ref('base.group_portal'))]"/>
+    </record>
+
+    <!-- Portal Student: own fee line records only -->
+    <record id="rule_portal_student_own_fee_line" model="ir.rule">
+        <field name="name">Portal Student: Own Fee Line Records</field>
+        <field name="model_id" ref="model_student_fee_line"/>
+        <field name="domain_force">[('fee_id.student_id.user_id','=',user.id)]</field>
+        <field name="groups" eval="[(4, ref('base.group_portal'))]"/>
+    </record>
+
+    <!-- Portal Student: own exam result lines only -->
+    <record id="rule_portal_student_own_result_line" model="ir.rule">
+        <field name="name">Portal Student: Own Exam Results</field>
+        <field name="model_id" ref="model_exam_result_line"/>
+        <field name="domain_force">[(1,'=',1)]</field>
+        <field name="groups" eval="[(4, ref('base.group_portal'))]"/>
+    </record>
+
+    <!-- Portal Student: own library issues only -->
+    <record id="rule_portal_student_own_library_issue" model="ir.rule">
+        <field name="name">Portal Student: Own Library Issues</field>
+        <field name="model_id" ref="model_library_issue"/>
+        <field name="domain_force">[('student_id.user_id','=',user.id)]</field>
+        <field name="groups" eval="[(4, ref('base.group_portal'))]"/>
+    </record>
+
+    <!-- =========================
+         FACULTY RULES
+    ========================== -->
+
+    <!-- Faculty can see students -->
+    <record id="rule_faculty_students" model="ir.rule">
+        <field name="name">Faculty: Students</field>
+        <field name="model_id" ref="model_student_student"/>
+        <field name="domain_force">[(1,'=',1)]</field>
+        <field name="groups" eval="[(4, ref('student_management.group_faculty_user'))]"/>
+    </record>
+
+    <!-- Faculty can manage exam results -->
+    <record id="rule_faculty_results" model="ir.rule">
+        <field name="name">Faculty: Manage Results</field>
+        <field name="model_id" ref="model_exam_result"/>
+        <field name="domain_force">[(1,'=',1)]</field>
+        <field name="groups" eval="[(4, ref('student_management.group_faculty_user'))]"/>
+    </record>
+
+    <!-- =========================
+         FEE RULES
+    ========================== -->
+
+    <!-- Faculty can see all fee records -->
+    <record id="rule_student_fee_all" model="ir.rule">
+        <field name="name">Faculty: All Fee Records</field>
+        <field name="model_id" ref="model_student_fee"/>
+        <field name="domain_force">[(1,'=',1)]</field>
+        <field name="groups" eval="[(4, ref('student_management.group_faculty_user'))]"/>
+    </record>
+
+    <!-- Faculty can see all fee line records -->
+    <record id="rule_student_fee_line_all" model="ir.rule">
+        <field name="name">Faculty: All Fee Line Records</field>
+        <field name="model_id" ref="model_student_fee_line"/>
+        <field name="domain_force">[(1,'=',1)]</field>
+        <field name="groups" eval="[(4, ref('student_management.group_faculty_user'))]"/>
+    </record>
+
+    <!-- =========================
+         ADMIN RULES
+    ========================== -->
+
+    <!-- Admin sees all students -->
+    <record id="rule_admin_all_students" model="ir.rule">
+        <field name="name">Admin: All Students</field>
+        <field name="model_id" ref="model_student_student"/>
+        <field name="domain_force">[(1,'=',1)]</field>
+        <field name="groups" eval="[(4, ref('base.group_system'))]"/>
+    </record>
+
+</odoo>

@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <!-- QR Scanner Main Template -->
+    <t t-name="student_management.QRScannerTemplate">
+
+        <div class="o_qr_scanner_container" style="text-align:center; padding:20px;">
+
+            <h2 style="margin-bottom:15px;">
+                📷 Scan QR Code to Mark Attendance
+            </h2>
+
+            <!-- Camera Video Stream -->
+            <div style="display:flex; justify-content:center;">
+                <video id="qr-video"
+                       width="500"
+                       height="350"
+                       style="border:2px solid #875A7B; border-radius:10px;">
+                </video>
+            </div>
+
+            <!-- Hidden Canvas (used for QR frame capture) -->
+            <canvas id="qr-canvas"
+                    width="500"
+                    height="350"
+                    style="display:none;">
+            </canvas>
+
+            <!-- Status Message -->
+            <div id="scan-status"
+                 style="margin-top:15px; font-weight:bold; color:green;">
+                Waiting for QR scan...
+            </div>
+
+            <!-- Close Button -->
+            <div style="margin-top:20px;">
+                <button class="btn btn-danger"
+                        t-on-click="() => window.history.back()">
+                    Close Scanner
+                </button>
+            </div>
+
+        </div>
+
+    </t>
+
+</templates>

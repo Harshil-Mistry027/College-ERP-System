@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<odoo noupdate="0">
+    <template id="student_qr.profile">
+        <h2>Student Details</h2>
+        <p>Name: <t t-esc="student.name"/></p>
+        <p>Class: <t t-esc="student.class_id.name"/></p>
+
+        <h3>Faculty and Timetable</h3>
+        <t t-foreach="timetable" t-as="t">
+            <p>
+                Subject: <t t-esc="t.subject_id.name"/> <br/>
+                Faculty: <t t-esc="t.faculty_id.name"/> <br/>
+                Time: <t t-esc="t.start_time"/> - <t t-esc="t.end_time"/>
+            </p>
+        </t>
+    </template>
+</odoo>

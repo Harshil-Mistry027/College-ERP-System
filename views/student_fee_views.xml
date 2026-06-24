@@ -1,0 +1,176 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo noupdate="0">
+
+    <!-- ── SERVER ACTION: Generate All Semester Fees ── -->
+    <record id="action_generate_all_fees_server" model="ir.actions.server">
+        <field name="name">Generate All Fees</field>
+        <field name="model_id" ref="model_student_fee"/>
+        <field name="binding_model_id" ref="model_student_fee"/>
+        <field name="binding_view_types">list</field>
+        <field name="state">code</field>
+        <field name="code">action = model.action_generate_all_fees()</field>
+    </record>
+
+    <!-- Fee Line Tree View -->
+    <record id="view_student_fee_line_list" model="ir.ui.view">
+        <field name="name">student.fee.line.list</field>
+        <field name="model">student.fee.line</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="fee_type_id"/>
+                <field name="amount"/>
+                <field name="subtotal" readonly="1"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- List View -->
+    <record id="view_student_fee_list" model="ir.ui.view">
+        <field name="name">student.fee.list</field>
+        <field name="model">student.fee</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="receipt_no"/>
+                <field name="student_id"/>
+                <field name="class_id"/>
+                <field name="installment" string="Semester"/>
+                <field name="receipt_date"/>
+                <field name="total_amount"/>
+                <field name="payment_status" widget="badge"
+                       decoration-success="payment_status == 'paid'"
+                       decoration-warning="payment_status == 'partial'"
+                       decoration-danger="payment_status == 'unpaid'"/>
+                <field name="state"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Form View -->
+    <record id="view_student_fee_form" model="ir.ui.view">
+        <field name="name">student.fee.form</field>
+        <field name="model">student.fee</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_confirm"
+                            type="object"
+                            string="Confirm"
+                            class="btn-primary"
+                            invisible="payment_status != 'paid'"/>
+                    <button name="action_print_receipt"
+                            type="object"
+                            string="Print Receipt"
+                            class="btn-primary"
+                            invisible="state != 'confirmed'"/>
+                    <field name="payment_status" widget="badge"/>
+                    <field name="state" widget="statusbar" options="{'clickable': true}"/>
+                </header>
+                <sheet>
+                    <group>
+                        <field name="receipt_no"/>
+                        <field name="student_id"/>
+                        <field name="class_id"/>
+                        <field name="receipt_date"/>
+                        <field name="installment"/>
+                        <field name="payment_mode"/>
+                    </group>
+
+                    <!-- UPI PAYMENT -->
+                    <group string="UPI Payment" invisible="payment_mode != 'upi'">
+                        <field name="upi_id"/>
+                        <field name="upi_qr" widget="image"/>
+                        <field name="payment_expiry"/>
+                        <field name="transaction_id"/>
+                        <div class="o_form_label">Scan QR to Pay using UPI</div>
+                        <button name="action_pay" string="Pay" type="object"
+                                class="btn-success btn-sm"
+                                invisible="payment_status == 'paid'"/>
+                    </group>
+
+                    <!-- BANK TRANSFER -->
+                    <group string="Bank Transfer Details" invisible="payment_mode != 'bank'">
+                        <field name="bank_name"/>
+                        <field name="account_number"/>
+                        <field name="ifsc_code"/>
+                        <field name="transaction_id"/>
+                        <button name="action_pay" string="Pay" type="object"
+                                class="btn-success btn-sm"
+                                invisible="payment_status == 'paid'"/>
+                    </group>
+
+                    <!-- CHEQUE -->
+                    <group string="Cheque Details" invisible="payment_mode != 'cheque'">
+                        <field name="cheque_number"/>
+                        <field name="cheque_bank"/>
+                        <field name="transaction_id"/>
+                        <button name="action_pay" string="Pay" type="object"
+                                class="btn-success btn-sm"
+                                invisible="payment_status == 'paid'"/>
+                    </group>
+
+                    <!-- CREDIT CARD -->
+                    <group string="Card Payment" invisible="payment_mode != 'card'">
+                        <field name="card_holder"/>
+                        <field name="card_reference"/>
+                        <field name="card_last4"/>
+                        <field name="transaction_id"/>
+                        <button name="action_pay" string="Pay" type="object"
+                                class="btn-success btn-sm"
+                                invisible="payment_status == 'paid'"/>
+                    </group>
+
+                    <!-- CASH -->
+                    <group string="Cash Payment" invisible="payment_mode != 'cash'">
+                        <div class="o_form_label">Cash Payment Received</div>
+                        <button name="action_pay" string="Pay" type="object"
+                                class="btn-success btn-sm"
+                                invisible="payment_status == 'paid'"/>
+                    </group>
+
+                    <notebook>
+                        <page string="Fee Lines">
+                            <field name="line_ids">
+                                <list editable="bottom">
+                                    <field name="fee_type_id"/>
+                                    <field name="amount"/>
+                                    <field name="subtotal" readonly="1"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+
+                    <group>
+                        <field name="total_amount" readonly="1"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Search View -->
+    <record id="view_student_fee_search" model="ir.ui.view">
+        <field name="name">student.fee.search</field>
+        <field name="model">student.fee</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="student_id"/>
+                <filter name="my_fees" string="My Fees"
+                        domain="[('student_id.user_id','=',uid)]"/>
+            </search>
+        </field>
+    </record>
+
+    <!-- Action -->
+    <record id="action_student_fee" model="ir.actions.act_window">
+        <field name="name">Fee Receipts</field>
+        <field name="res_model">student.fee</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[]</field>
+        <field name="context">{'search_default_my_fees': 1}</field>
+        <field name="views" eval="[
+            (ref('student_management.view_student_fee_list'), 'list'),
+            (ref('student_management.view_student_fee_form'), 'form')
+        ]"/>
+    </record>
+
+</odoo>

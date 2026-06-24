@@ -1,0 +1,177 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo noupdate="0">
+
+    <template id="report_fee_receipt_template">
+
+        <t t-call="web.basic_layout">
+            <main>
+
+                <t t-foreach="docs" t-as="o">
+
+                    <div style="border:1px solid black;padding:10px;">
+
+                        <!-- COLLEGE HEADER -->
+                        <div style="text-align:center;border-bottom:1px solid black;padding-bottom:5px;">
+                            <h3 style="margin:0;">COLLEGE ERP SYSTEM</h3>
+                            <div>MY COLLEGE</div>
+                            <div>Ph: 9512900457 | Email: info@collegeerp.ac.in</div>
+                        </div>
+
+                        <h4 style="text-align:center;margin-top:10px;">Student Receipt</h4>
+
+                        <!-- STUDENT INFO -->
+                        <table style="width:100%;margin-top:10px;">
+                            <tr>
+                                <td>
+                                    <strong>Date:</strong>
+                                    <span t-esc="o.receipt_date"/>
+                                </td>
+
+                                <td style="text-align:right;border:1px solid black;width:150px;">
+                                    <strong>Number</strong><br/>
+                                    <span t-esc="o.receipt_no"/>
+                                </td>
+                            </tr>
+                        </table>
+
+                        <table style="width:100%;margin-top:10px;">
+
+                            <tr>
+                                <td><strong>Student Name:</strong></td>
+                                <td>
+                                    <span t-esc="o.student_id.name"/>
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td><strong>Student ID:</strong></td>
+                                <td>
+                                    <!-- FIX: was student_code (doesn't exist), correct field is student_id -->
+                                    <span t-esc="o.student_id.student_id"/>
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td><strong>PEN:</strong></td>
+                                <td>
+                                    <span t-esc="o.student_id.pen_number"/>
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td><strong>Enrollment No:</strong></td>
+                                <td>
+                                    <span t-esc="o.student_id.enrollment_no"/>
+                                </td>
+                            </tr>
+
+                        </table>
+
+                        <br/>
+
+                        <!-- FEE TABLE -->
+                        <table style="width:100%;border:1px solid black;border-collapse:collapse;">
+
+                            <thead>
+                                <tr style="border:1px solid black;">
+                                    <th style="border:1px solid black;">Sr.</th>
+                                    <th style="border:1px solid black;">Course</th>
+                                    <th style="border:1px solid black;">Sem</th>
+                                    <th style="border:1px solid black;">Particulars</th>
+                                    <th style="border:1px solid black;">Amount</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+
+                                <t t-set="i" t-value="1"/>
+
+                                <t t-foreach="o.line_ids" t-as="line">
+
+                                    <tr>
+
+                                        <td style="border:1px solid black;">
+                                            <t t-esc="i"/>
+                                        </td>
+
+                                        <td style="border:1px solid black;">
+                                            <span t-esc="o.class_id.name"/>
+                                        </td>
+
+                                        <td style="border:1px solid black;">
+                                            <span t-esc="o.installment"/>
+                                        </td>
+
+                                        <td style="border:1px solid black;">
+                                            <span t-esc="line.fee_type_id.name"/>
+                                        </td>
+
+                                        <td style="border:1px solid black;text-align:right;">
+                                            &#8377; <span t-esc="line.subtotal"/>
+                                        </td>
+
+                                    </tr>
+
+                                    <t t-set="i" t-value="i + 1"/>
+
+                                </t>
+
+                            </tbody>
+
+                        </table>
+
+                        <br/>
+
+                        <!-- TOTAL -->
+                        <table style="width:100%;margin-top:10px;border-top:1px solid black;">
+                            <tr>
+
+                                <td style="padding:5px;">
+                                    <strong>Total:</strong>
+                                    <span t-esc="o.amount_words"/>
+                                </td>
+
+                                <td style="text-align:right;padding:5px;">
+                                    <strong>
+                                        &#8377; <span t-esc="'{:,.2f}'.format(o.total_amount)"/>
+                                    </strong>
+                                </td>
+
+                            </tr>
+                        </table>
+
+                        <br/>
+
+                        <!-- NOTE -->
+                        <div>
+                            <strong>Note:</strong>
+                            Subject to realization of cheque
+                        </div>
+
+                        <br/><br/>
+
+                        <!-- SIGNATURE -->
+                        <div style="text-align:right;">
+                            <strong>Signature and Stamp</strong>
+                        </div>
+
+                    </div>
+
+                </t>
+
+            </main>
+        </t>
+
+    </template>
+
+    <!-- Report Action -->
+    <record id="report_fee_receipt" model="ir.actions.report">
+        <field name="name">Fee Receipt</field>
+        <field name="model">student.fee</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">student_management.report_fee_receipt_template</field>
+        <field name="report_file">student_management.report_fee_receipt_template</field>
+        <field name="print_report_name">'Fee Receipt - %s' % (object.receipt_no)</field>
+    </record>
+
+</odoo>

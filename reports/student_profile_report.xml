@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo noupdate="0">
+
+    <template id="student_profile_template">
+        <t t-call="web.external_layout">
+            <t t-set="company" t-value="env.company"/>
+
+            <!-- HEADER -->
+            <div class="header">
+                <div style="display:flex; align-items:center;">
+                    <!-- College Logo -->
+                    <img t-if="company.logo"
+                         t-att-src="'data:image/png;base64,%s' % company.logo.decode()"
+                         style="height:60px; margin-right:20px;"/>
+
+                    <div>
+                        <h2 t-esc="company.name"/>
+                        <p t-esc="company.city"/>
+                    </div>
+                </div>
+                <hr/>
+            </div>
+
+            <main>
+                <t t-foreach="docs" t-as="doc">
+
+                    <!-- STUDENT BASIC INFO -->
+                    <h2 style="margin-top:10px;">Student Profile</h2>
+
+                    <table class="table table-sm">
+                        <tr>
+                            <td><strong>Name</strong></td>
+                            <td t-esc="doc.name"/>
+                            <td rowspan="5" style="text-align:right;">
+                                <!-- Student Photo -->
+                                <img t-if="doc.image"
+                                     t-att-src="'data:image/png;base64,%s' % doc.image.decode()"
+                                     style="height:140px; border:1px solid #ccc;"/>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><strong>Student ID</strong></td>
+                            <td t-esc="doc.student_id"/>
+                        </tr>
+                        <tr>
+                            <td><strong>Date of Birth</strong></td>
+                            <td t-esc="doc.dob"/>
+                        </tr>
+                        <tr>
+                            <td><strong>Gender</strong></td>
+                            <td t-esc="doc.gender"/>
+                        </tr>
+                        <tr>
+                            <td><strong>Class</strong></td>
+                            <td t-esc="doc.class_id.name"/>
+                        </tr>
+                    </table>
+
+                    <!-- ATTENDANCE INFO -->
+                    <h3 style="margin-top:15px;">Attendance Information</h3>
+                    <table class="table table-sm">
+                        <tr>
+                            <td><strong>Attendance %</strong></td>
+                            <td>
+                                <t t-esc="doc.attendance_percentage"/> %
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><strong>Admission Date</strong></td>
+                            <td t-esc="doc.admission_date"/>
+                        </tr>
+                    </table>
+
+                    <!-- CONTACT INFO -->
+                    <h3 style="margin-top:15px;">Contact Information</h3>
+                    <table class="table table-sm">
+                        <tr>
+                            <td><strong>Email</strong></td>
+                            <td t-esc="doc.email"/>
+                        </tr>
+                        <tr>
+                            <td><strong>Phone</strong></td>
+                            <td t-esc="doc.phone"/>
+                        </tr>
+                        <tr>
+                            <td><strong>Address</strong></td>
+                            <td t-esc="doc.address"/>
+                        </tr>
+                    </table>
+
+                    <!-- GUARDIAN INFO -->
+                    <h3 style="margin-top:15px;">Guardian Information</h3>
+                    <table class="table table-sm">
+                        <tr>
+                            <td><strong>Guardian Name</strong></td>
+                            <td t-esc="doc.guardian_name"/>
+                        </tr>
+                        <tr>
+                            <td><strong>Guardian Phone</strong></td>
+                            <td t-esc="doc.guardian_phone"/>
+                        </tr>
+                    </table>
+
+                </t>
+            </main>
+
+            <!-- FOOTER -->
+            <div class="footer">
+                <hr/>
+                <p style="text-align:center; font-size:11px;">
+                    Generated on
+                    <t t-esc="time.strftime('%d-%m-%Y')"/>
+                    |
+                    <t t-esc="company.name"/>
+                </p>
+            </div>
+        </t>
+    </template>
+
+    <record id="action_student_profile" model="ir.actions.report">
+        <field name="name">Student Profile Report</field>
+        <field name="model">student.student</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">student_management.student_profile_template</field>
+        <field name="report_file">student_management.student_profile_template</field>
+        <field name="print_report_name">'Student_Profile_%s' % (object.name)</field>
+    </record>
+
+</odoo>

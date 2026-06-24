@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo noupdate="0">
+
+    <record id="view_fee_type_list" model="ir.ui.view">
+        <field name="name">fee.type.list</field>
+        <field name="model">fee.type</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="amount"/>
+                <field name="code"/>
+                <field name="category"/>
+                <field name="default_amount"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_fee_type_form" model="ir.ui.view">
+        <field name="name">fee.type.form</field>
+        <field name="model">fee.type</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="amount"/>
+                        <field name="code"/>
+                        <field name="category"/>
+                        <field name="default_amount"/>
+                        <field name="active"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_fee_type" model="ir.actions.act_window">
+        <field name="name">Fee Types</field>
+        <field name="res_model">fee.type</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+</odoo>

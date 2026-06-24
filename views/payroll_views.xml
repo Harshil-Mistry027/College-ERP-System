@@ -1,0 +1,213 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="0">
+
+    <!-- ═══════════════════════════════════════════════════════════
+         IR SEQUENCE
+    ════════════════════════════════════════════════════════════════ -->
+    <record id="seq_faculty_payroll" model="ir.sequence">
+        <field name="name">Faculty Payroll Sequence</field>
+        <field name="code">faculty.payroll</field>
+        <field name="prefix">PAY/%(year)s/</field>
+        <field name="padding">4</field>
+    </record>
+
+    <!-- ═══════════════════════════════════════════════════════════
+         FORM VIEW  (priority 32 overrides any mail-mixin injection)
+    ════════════════════════════════════════════════════════════════ -->
+    <record id="view_payroll_form" model="ir.ui.view">
+        <field name="name">faculty.payroll.form</field>
+        <field name="model">faculty.payroll</field>
+        <field name="priority">32</field>
+        <field name="arch" type="xml">
+            <form string="Salary Slip">
+                <header>
+                    <button name="action_confirm"
+                            string="Confirm"
+                            type="object"
+                            class="oe_highlight"
+                            invisible="state != 'draft'"/>
+                    <button name="action_pay"
+                            string="Mark as Paid"
+                            type="object"
+                            class="oe_highlight btn-success"
+                            invisible="state != 'confirmed'"/>
+                    <button name="action_reset_draft"
+                            string="Reset to Draft"
+                            type="object"
+                            invisible="state != 'confirmed'"/>
+                    <field name="state"
+                           widget="statusbar"
+                           statusbar_visible="draft,confirmed,paid"/>
+                </header>
+
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="slip_no" readonly="1"/></h1>
+                        <h2><field name="display_name" readonly="1"/></h2>
+                    </div>
+
+                    <!-- Employee Info + Attendance -->
+                    <group>
+                        <group string="Employee Info">
+                            <field name="faculty_id"/>
+                            <field name="department_id" readonly="1"/>
+                            <field name="month"/>
+                            <field name="year"/>
+                        </group>
+                        <group string="Attendance">
+                            <field name="working_days"/>
+                            <field name="present_days" readonly="1"/>
+                            <field name="lop_days"     readonly="1"/>
+                            <field name="payment_mode"
+                                   invisible="state != 'paid'"/>
+                            <field name="payment_date"
+                                   invisible="state != 'paid'"/>
+                        </group>
+                    </group>
+
+                    <!-- Earnings + Deductions -->
+                    <group>
+                        <group string="Earnings">
+                            <field name="basic_salary"         readonly="1"/>
+                            <field name="hra"/>
+                            <field name="transport_allowance"/>
+                            <field name="other_allowance"/>
+                            <field name="gross_salary"         readonly="1"/>
+                        </group>
+                        <group string="Deductions">
+                            <field name="pf_deduction"/>
+                            <field name="tax_deduction"/>
+                            <field name="other_deduction"/>
+                            <field name="lop_amount"      readonly="1"/>
+                            <field name="total_deduction" readonly="1"/>
+                        </group>
+                    </group>
+
+                    <!-- Net Salary -->
+                    <group>
+                        <group/>
+                        <group>
+                            <field name="net_salary" readonly="1"/>
+                        </group>
+                    </group>
+                </sheet>
+
+            </form>
+        </field>
+    </record>
+
+
+
+    <!-- ═══════════════════════════════════════════════════════════
+         LIST VIEW
+    ════════════════════════════════════════════════════════════════ -->
+    <record id="view_payroll_list" model="ir.ui.view">
+        <field name="name">faculty.payroll.list</field>
+        <field name="model">faculty.payroll</field>
+        <field name="arch" type="xml">
+            <list string="Payroll"
+                  decoration-success="state == 'paid'"
+                  decoration-warning="state == 'confirmed'">
+                <field name="slip_no"/>
+                <field name="faculty_id"/>
+                <field name="department_id"/>
+                <field name="month"/>
+                <field name="year"/>
+                <field name="basic_salary"/>
+                <field name="gross_salary"/>
+                <field name="total_deduction" string="Total Deduction"/>
+                <field name="net_salary"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'paid'"
+                       decoration-warning="state == 'confirmed'"
+                       decoration-info="state == 'draft'"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ═══════════════════════════════════════════════════════════
+         SEARCH VIEW
+    ════════════════════════════════════════════════════════════════ -->
+    <record id="view_payroll_search" model="ir.ui.view">
+        <field name="name">faculty.payroll.search</field>
+        <field name="model">faculty.payroll</field>
+        <field name="arch" type="xml">
+            <search string="Search Payroll">
+                <field name="faculty_id"/>
+                <field name="department_id"/>
+                <field name="year"/>
+                <filter name="draft"     string="Draft"
+                        domain="[('state','=','draft')]"/>
+                <filter name="confirmed" string="Confirmed"
+                        domain="[('state','=','confirmed')]"/>
+                <filter name="paid"      string="Paid"
+                        domain="[('state','=','paid')]"/>
+                <group expand="0" string="Group By">
+                    <filter string="Faculty"    name="by_faculty"
+                            context="{'group_by': 'faculty_id'}"/>
+                    <filter string="Department" name="by_dept"
+                            context="{'group_by': 'department_id'}"/>
+                    <filter string="Month"      name="by_month"
+                            context="{'group_by': 'month'}"/>
+                    <filter string="Year"       name="by_year"
+                            context="{'group_by': 'year'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- ═══════════════════════════════════════════════════════════
+         SERVER ACTIONS — appear in the "Actions" dropdown
+    ════════════════════════════════════════════════════════════════ -->
+
+    <!-- 1. Recompute / Refresh Salary (fixes existing 0-amount records) -->
+    <record id="action_recompute_payroll_salary" model="ir.actions.server">
+        <field name="name">Recompute Salary Amounts</field>
+        <field name="model_id" ref="model_faculty_payroll"/>
+        <field name="binding_model_id" ref="model_faculty_payroll"/>
+        <field name="binding_view_types">list</field>
+        <field name="state">code</field>
+        <field name="code">action = records.action_recompute_salary()</field>
+    </record>
+
+    <!-- 2. Generate Payroll for all faculty -->
+    <record id="action_generate_bulk_payroll" model="ir.actions.server">
+        <field name="name">Generate Payroll for All Faculty</field>
+        <field name="model_id" ref="model_faculty_payroll"/>
+        <field name="state">code</field>
+        <field name="code">model.action_generate_bulk_payroll()</field>
+    </record>
+
+    <!-- ═══════════════════════════════════════════════════════════
+         MAIN WINDOW ACTION
+    ════════════════════════════════════════════════════════════════ -->
+    <record id="action_payroll_list" model="ir.actions.act_window">
+        <field name="name">Payroll</field>
+        <field name="res_model">faculty.payroll</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('view_payroll_list')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('view_payroll_form')})]"/>
+    </record>
+
+    <!-- ═══════════════════════════════════════════════════════════
+         MENUS
+    ════════════════════════════════════════════════════════════════ -->
+    <menuitem id="menu_payroll_root"
+              name="Payroll"
+              parent="menu_student_root"
+              sequence="14"/>
+
+    <menuitem id="menu_payroll_slips"
+              name="Salary Slips"
+              parent="menu_payroll_root"
+              action="action_payroll_list"
+              sequence="1"/>
+
+    <menuitem id="menu_payroll_generate"
+              name="Generate Payroll"
+              parent="menu_payroll_root"
+              action="action_generate_bulk_payroll"
+              sequence="2"/>
+
+</odoo>

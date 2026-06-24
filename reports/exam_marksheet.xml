@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+
+<odoo noupdate="0">
+
+    <template id="report_gtu_marksheet">
+
+        <t t-call="web.external_layout">
+
+            <main>
+                <div class="page">
+
+                    <h2 style="text-align:center;">
+                        Gujarat Technological University Ahmedabad
+                    </h2>
+
+                    <br/>
+
+                    <table style="width:100%; font-size:14px;">
+                        <tr>
+                            <td>
+                                <b>Name:</b>
+                                <span t-field="docs[0].student_id.name"/>
+                            </td>
+
+                            <td>
+                                <b>Enrollment:</b>
+                                <span t-field="docs[0].student_id.student_code"/>
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>
+                                <b>Exam:</b>
+                                <span t-field="docs[0].exam_id.name"/>
+                            </td>
+
+                            <td>
+                                <b>Branch:</b>
+                                <span t-field="docs[0].exam_id.department_id.name"/>
+                            </td>
+                        </tr>
+                    </table>
+
+                    <br/>
+
+                    <table class="table table-bordered" style="width:100%;">
+
+                        <thead>
+                            <tr>
+                                <th>Subject Code</th>
+                                <th>Subject Name</th>
+                                <th>Theory</th>
+                                <th>Practical</th>
+                                <th>Total</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            <t t-set="total" t-value="0"/>
+
+                            <t t-foreach="docs" t-as="line">
+
+                                <tr>
+
+                                    <td>
+                                        <span t-field="line.subject_id.code"/>
+                                    </td>
+
+                                    <td>
+                                        <span t-field="line.subject_id.name"/>
+                                    </td>
+
+                                    <td>
+                                        <span t-esc="line.internal_marks + line.external_marks"/>
+                                    </td>
+
+                                    <td>
+                                        <span t-field="line.practical_marks"/>
+                                    </td>
+
+                                    <td>
+                                        <span t-field="line.final_marks"/>
+                                    </td>
+
+                                </tr>
+
+                                <t t-set="total" t-value="total + line.final_marks"/>
+
+                            </t>
+
+                        </tbody>
+
+                    </table>
+
+                    <br/>
+
+                    <h4>
+                        Total Marks :
+                        <span t-esc="total"/>
+                    </h4>
+
+                    <h4>
+                        Result :
+                        <span t-field="docs[0].status"/>
+                    </h4>
+
+                </div>
+            </main>
+        </t>
+
+    </template>
+
+    <record id="action_gtu_marksheet" model="ir.actions.report">
+        <field name="name">GTU Marksheet</field>
+        <field name="model">exam.final.result</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">student_management.report_gtu_marksheet</field>
+        <field name="report_file">student_management.report_gtu_marksheet</field>
+    </record>
+
+</odoo>

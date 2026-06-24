@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo noupdate="0">
+
+    <!-- Faculty Tree View (Separate) -->
+    <record id="view_faculty_tree_department" model="ir.ui.view">
+        <field name="name">school.faculty.tree.department</field>
+        <field name="model">school.faculty</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="name"/>
+                <field name="designation"/>
+                <field name="email"/>
+                <field name="is_available"/>
+                <field name="status"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- FORM VIEW -->
+    <record id="view_department_form" model="ir.ui.view">
+        <field name="name">school.department.form</field>
+        <field name="model">school.department</field>
+        <field name="arch" type="xml">
+            <form string="Department">
+
+
+                <sheet>
+
+                    <div class="oe_button_box" name="button_box">
+
+                        <button name="action_view_faculty"
+                                class="oe_stat_button"
+                                icon="fa-users"
+                                type="object">
+
+                            <field name="faculty_count"
+                                   widget="statinfo"
+                                   string="Faculty"/>
+
+                        </button>
+
+                    </div>
+
+                    <group>
+                        <field name="name"/>
+                        <field name="code"/>
+                        <field name="hod_id"/>
+                    </group>
+
+                    <notebook>
+                        <page string="Faculty Members">
+                            <field name="faculty_ids"
+                                   context="{'default_department_id': id}"
+                                   mode="list,form"
+                                   options="{'no_create': False}"
+                                   domain="[]"
+                                   views="[(ref('view_faculty_tree_department'), 'list')]"/>
+                        </page>
+                    </notebook>
+
+
+                </sheet>
+
+            </form>
+        </field>
+    </record>
+
+
+    <!-- TREE VIEW -->
+    <record id="view_department_list" model="ir.ui.view">
+        <field name="name">school.department.list</field>
+        <field name="model">school.department</field>
+        <field name="arch" type="xml">
+            <list string="Departments"
+                  decoration-info="faculty_count &gt;= 7"
+                  decoration-success="faculty_count == 6"
+                  decoration-warning="faculty_count &lt; 6">
+                <field name="name" string="Department Name"/>
+                <field name="code" string="Department Code"/>
+                <field name="hod_id" string="Head of Department"/>
+                <field name="faculty_count" string="Faculty" optional="show"/>
+                <field name="student_count" string="Students" optional="show"/>
+                <field name="subject_count" string="Subjects" optional="show"/>
+                <field name="class_count" string="Classes" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+
+    <!-- ACTION -->
+    <record id="action_department" model="ir.actions.act_window">
+        <field name="name">Departments</field>
+        <field name="res_model">school.department</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- CARD VIEW CLIENT ACTION -->
+    <record id="action_department_card" model="ir.actions.client">
+        <field name="name">Departments</field>
+        <field name="tag">department_card_view</field>
+    </record>
+
+    <!-- Server Actions for Department — appear in Actions cog menu -->
+    <record id="action_dept_generate_subjects" model="ir.actions.server">
+        <field name="name">Generate Subjects</field>
+        <field name="model_id" ref="model_school_department"/>
+        <field name="binding_model_id" ref="model_school_department"/>
+        <field name="binding_type">action</field>
+        <field name="state">code</field>
+        <field name="code">
+action = records.action_generate_subjects()
+        </field>
+    </record>
+
+    <record id="action_dept_auto_assign" model="ir.actions.server">
+        <field name="name">Auto Assign Classes and Faculty</field>
+        <field name="model_id" ref="model_school_department"/>
+        <field name="binding_model_id" ref="model_school_department"/>
+        <field name="binding_type">action</field>
+        <field name="state">code</field>
+        <field name="code">
+action = records.action_auto_assign_subjects()
+        </field>
+    </record>
+
+</odoo>

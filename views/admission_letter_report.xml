@@ -1,0 +1,325 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="0">
+
+    <record id="action_report_admission_letter" model="ir.actions.report">
+        <field name="name">Admission Letter</field>
+        <field name="model">college.admission</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">student_management.report_admission_letter_document</field>
+        <field name="report_file">student_management.report_admission_letter_document</field>
+        <field name="print_report_name">'Admission_Letter_' + object.application_no</field>
+        <field name="binding_model_id" ref="model_college_admission"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_admission_letter_document">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <div class="page" style="font-family: 'Georgia', serif; color: #1a1a2e; padding: 0;">
+
+                        <!-- ══ HEADER BANNER ══ -->
+                        <div style="background: linear-gradient(135deg, #1a1a2e 0%, #16213e 60%, #0f3460 100%);
+                                    color: white; padding: 36px 48px 28px 48px;
+                                    margin: -24px -24px 0 -24px; position: relative; overflow: hidden;">
+                            <!-- Decorative circles -->
+                            <div style="position:absolute; top:-30px; right:-30px; width:160px; height:160px;
+                                        border-radius:50%; background:rgba(255,255,255,0.05);"></div>
+                            <div style="position:absolute; bottom:-50px; right:80px; width:220px; height:220px;
+                                        border-radius:50%; background:rgba(255,255,255,0.04);"></div>
+
+                            <table width="100%" style="border-collapse:collapse;">
+                                <tr>
+                                    <td style="vertical-align:middle; width:80px;">
+                                        <t t-if="o.env.company.logo">
+                                            <img t-att-src="'data:image/png;base64,' + o.env.company.logo.decode('utf-8')"
+                                                 style="height:64px; width:64px; border-radius:8px;
+                                                        border:2px solid rgba(255,255,255,0.3); object-fit:contain;
+                                                        background:white; padding:4px;"/>
+                                        </t>
+                                    </td>
+                                    <td style="padding-left:20px; vertical-align:middle;">
+                                        <div style="font-size:22px; font-weight:700; letter-spacing:1px;
+                                                    text-transform:uppercase;">
+                                            <t t-esc="o.env.company.name"/>
+                                        </div>
+                                        <div style="font-size:12px; color:rgba(255,255,255,0.75);
+                                                    margin-top:4px; letter-spacing:0.5px;">
+                                            Office of Admissions &amp; Academic Affairs
+                                        </div>
+                                        <t t-if="o.env.company.website">
+                                            <div style="font-size:11px; color:rgba(255,255,255,0.55); margin-top:2px;">
+                                                <t t-esc="o.env.company.website"/>
+                                            </div>
+                                        </t>
+                                    </td>
+                                    <td style="text-align:right; vertical-align:middle;">
+                                        <div style="background:rgba(255,255,255,0.12); border:1px solid rgba(255,255,255,0.25);
+                                                    border-radius:8px; padding:10px 18px; display:inline-block;">
+                                            <div style="font-size:10px; color:rgba(255,255,255,0.6);
+                                                        text-transform:uppercase; letter-spacing:1px;">Ref. No.</div>
+                                            <div style="font-size:15px; font-weight:700; margin-top:2px;">
+                                                <t t-esc="o.application_no"/>
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+
+                        <!-- ══ TITLE STRIP ══ -->
+                        <div style="background:#e8b86d; padding:10px 48px; margin:0 -24px;
+                                    display:flex; align-items:center;">
+                            <div style="flex:1; height:1px; background:rgba(26,26,46,0.3);"></div>
+                            <div style="font-size:15px; font-weight:700; letter-spacing:3px;
+                                        text-transform:uppercase; color:#1a1a2e; padding:0 20px;">
+                                ✦ &amp;nbsp; Admission Offer Letter &amp;nbsp; ✦
+                            </div>
+                            <div style="flex:1; height:1px; background:rgba(26,26,46,0.3);"></div>
+                        </div>
+
+                        <!-- ══ BODY ══ -->
+                        <div style="padding: 32px 48px 0 48px;">
+
+                            <!-- Date & Ref -->
+                            <table width="100%" style="border-collapse:collapse; margin-bottom:24px;">
+                                <tr>
+                                    <td style="font-size:12px; color:#555;">
+                                        <strong>Date:</strong>
+                                        <t t-esc="o.review_date.strftime('%d %B, %Y') if o.review_date else ''"/>
+                                    </td>
+                                    <td style="text-align:right; font-size:12px; color:#555;">
+                                        <strong>Academic Year:</strong>
+                                        <t t-esc="o.academic_year"/>
+                                    </td>
+                                </tr>
+                            </table>
+
+                            <!-- Salutation -->
+                            <p style="font-size:13.5px; line-height:1.8; margin-bottom:16px;">
+                                Dear <strong><t t-esc="o.name"/></strong>,
+                            </p>
+                            <p style="font-size:13px; line-height:1.9; color:#333; margin-bottom:20px;">
+                                On behalf of <strong><t t-esc="o.env.company.name"/></strong>, it is our
+                                honour and privilege to inform you that your application for admission has been
+                                reviewed by the Admissions Committee and we are pleased to offer you a place
+                                in our institution for the academic year
+                                <strong><t t-esc="o.academic_year"/></strong>.
+                            </p>
+                            <p style="font-size:13px; line-height:1.9; color:#333; margin-bottom:28px;">
+                                Please review your admission details carefully and report to the administrative
+                                office with all original documents within <strong>7 working days</strong>
+                                of receiving this letter to confirm your enrolment.
+                            </p>
+
+                            <!-- ── STUDENT DETAILS CARD ── -->
+                            <div style="background:#f8f9ff; border:1px solid #dde3f5;
+                                        border-radius:10px; margin-bottom:28px; overflow:hidden;">
+                                <div style="background:#1a1a2e; color:white; padding:10px 20px;
+                                            font-size:12px; font-weight:700; letter-spacing:1.5px;
+                                            text-transform:uppercase;">
+                                    ▸ &amp;nbsp; Student Information
+                                </div>
+                                <table width="100%" style="border-collapse:collapse; font-size:12.5px;">
+                                    <tr style="border-bottom:1px solid #eaecf5;">
+                                        <td style="padding:10px 20px; color:#666; width:35%;">Full Name</td>
+                                        <td style="padding:10px 20px; font-weight:600; color:#1a1a2e;">
+                                            <t t-esc="o.name"/>
+                                        </td>
+                                    </tr>
+                                    <tr style="background:#fff; border-bottom:1px solid #eaecf5;">
+                                        <td style="padding:10px 20px; color:#666;">Application No.</td>
+                                        <td style="padding:10px 20px; font-weight:600; color:#1a1a2e;">
+                                            <t t-esc="o.application_no"/>
+                                        </td>
+                                    </tr>
+                                    <tr style="border-bottom:1px solid #eaecf5;">
+                                        <td style="padding:10px 20px; color:#666;">Date of Birth</td>
+                                        <td style="padding:10px 20px; font-weight:600; color:#1a1a2e;">
+                                            <t t-esc="o.dob.strftime('%d %B, %Y') if o.dob else '—'"/>
+                                        </td>
+                                    </tr>
+                                    <tr style="background:#fff; border-bottom:1px solid #eaecf5;">
+                                        <td style="padding:10px 20px; color:#666;">Gender</td>
+                                        <td style="padding:10px 20px; font-weight:600; color:#1a1a2e;
+                                                   text-transform:capitalize;">
+                                            <t t-esc="o.gender or '—'"/>
+                                        </td>
+                                    </tr>
+                                    <tr style="border-bottom:1px solid #eaecf5;">
+                                        <td style="padding:10px 20px; color:#666;">Email</td>
+                                        <td style="padding:10px 20px; font-weight:600; color:#1a1a2e;">
+                                            <t t-esc="o.email"/>
+                                        </td>
+                                    </tr>
+                                    <tr style="background:#fff; border-bottom:1px solid #eaecf5;">
+                                        <td style="padding:10px 20px; color:#666;">Phone</td>
+                                        <td style="padding:10px 20px; font-weight:600; color:#1a1a2e;">
+                                            <t t-esc="o.phone"/>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td style="padding:10px 20px; color:#666;">Address</td>
+                                        <td style="padding:10px 20px; font-weight:600; color:#1a1a2e;">
+                                            <t t-esc="o.address or '—'"/>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </div>
+
+                            <!-- ── ACADEMIC DETAILS CARD ── -->
+                            <div style="background:#f8f9ff; border:1px solid #dde3f5;
+                                        border-radius:10px; margin-bottom:28px; overflow:hidden;">
+                                <div style="background:#0f3460; color:white; padding:10px 20px;
+                                            font-size:12px; font-weight:700; letter-spacing:1.5px;
+                                            text-transform:uppercase;">
+                                    ▸ &amp;nbsp; Academic Details
+                                </div>
+                                <table width="100%" style="border-collapse:collapse; font-size:12.5px;">
+                                    <tr style="border-bottom:1px solid #eaecf5;">
+                                        <td style="padding:10px 20px; color:#666; width:35%;">Department</td>
+                                        <td style="padding:10px 20px; font-weight:600; color:#1a1a2e;">
+                                            <t t-esc="o.department_id.name if o.department_id else '—'"/>
+                                        </td>
+                                    </tr>
+                                    <tr style="background:#fff; border-bottom:1px solid #eaecf5;">
+                                        <td style="padding:10px 20px; color:#666;">Class Assigned</td>
+                                        <td style="padding:10px 20px; font-weight:600; color:#1a1a2e;">
+                                            <t t-esc="o.class_id.name if o.class_id else 'To Be Assigned'"/>
+                                        </td>
+                                    </tr>
+                                    <tr style="border-bottom:1px solid #eaecf5;">
+                                        <td style="padding:10px 20px; color:#666;">Academic Year</td>
+                                        <td style="padding:10px 20px; font-weight:600; color:#1a1a2e;">
+                                            <t t-esc="o.academic_year"/>
+                                        </td>
+                                    </tr>
+                                    <tr style="background:#fff; border-bottom:1px solid #eaecf5;">
+                                        <td style="padding:10px 20px; color:#666;">Previous Institution</td>
+                                        <td style="padding:10px 20px; font-weight:600; color:#1a1a2e;">
+                                            <t t-esc="o.previous_school or '—'"/>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td style="padding:10px 20px; color:#666;">Previous Marks</td>
+                                        <td style="padding:10px 20px; font-weight:600; color:#1a1a2e;">
+                                            <t t-esc="str(o.previous_percentage) + ' %' if o.previous_percentage else '—'"/>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </div>
+
+                            <!-- ── GUARDIAN CARD ── -->
+                            <div style="background:#f8f9ff; border:1px solid #dde3f5;
+                                        border-radius:10px; margin-bottom:32px; overflow:hidden;">
+                                <div style="background:#16213e; color:white; padding:10px 20px;
+                                            font-size:12px; font-weight:700; letter-spacing:1.5px;
+                                            text-transform:uppercase;">
+                                    ▸ &amp;nbsp; Guardian Information
+                                </div>
+                                <table width="100%" style="border-collapse:collapse; font-size:12.5px;">
+                                    <tr style="border-bottom:1px solid #eaecf5;">
+                                        <td style="padding:10px 20px; color:#666; width:35%;">Guardian Name</td>
+                                        <td style="padding:10px 20px; font-weight:600; color:#1a1a2e;">
+                                            <t t-esc="o.guardian_name or '—'"/>
+                                        </td>
+                                    </tr>
+                                    <tr style="background:#fff;">
+                                        <td style="padding:10px 20px; color:#666;">Guardian Phone</td>
+                                        <td style="padding:10px 20px; font-weight:600; color:#1a1a2e;">
+                                            <t t-esc="o.guardian_phone or '—'"/>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </div>
+
+                            <!-- ── IMPORTANT NOTICE BOX ── -->
+                            <div style="background:#fff8e7; border-left:4px solid #e8b86d;
+                                        border-radius:6px; padding:14px 18px; margin-bottom:32px;">
+                                <div style="font-size:12px; font-weight:700; color:#7d5a00;
+                                            margin-bottom:8px; text-transform:uppercase; letter-spacing:0.5px;">
+                                    📋 &amp;nbsp; Documents Required at Reporting
+                                </div>
+                                <ul style="margin:0; padding-left:18px; font-size:12px;
+                                           color:#555; line-height:2;">
+                                    <li>Original Mark Sheets (10th &amp; 12th / Last Qualifying Exam)</li>
+                                    <li>Transfer Certificate from Previous Institution</li>
+                                    <li>Character Certificate</li>
+                                    <li>Migration Certificate (if applicable)</li>
+                                    <li>4 Passport-size Photographs</li>
+                                    <li>Aadhar Card / Government-issued Photo ID</li>
+                                    <li>Caste Certificate (if applicable for reserved category)</li>
+                                </ul>
+                            </div>
+
+                            <!-- ── CLOSING ── -->
+                            <p style="font-size:13px; line-height:1.9; color:#333; margin-bottom:8px;">
+                                We look forward to welcoming you to
+                                <strong><t t-esc="o.env.company.name"/></strong> and wish you a
+                                successful and rewarding academic journey.
+                            </p>
+                            <p style="font-size:13px; line-height:1.9; color:#333; margin-bottom:40px;">
+                                Yours sincerely,
+                            </p>
+
+                            <!-- ── SIGNATURE ── -->
+                            <table width="100%" style="border-collapse:collapse; margin-bottom:32px;">
+                                <tr>
+                                    <td style="width:45%; vertical-align:top;">
+                                        <div style="border-top:2px solid #1a1a2e; padding-top:8px; margin-top:36px;">
+                                            <div style="font-size:12.5px; font-weight:700; color:#1a1a2e;">
+                                                <t t-esc="o.reviewed_by.name if o.reviewed_by else 'Admissions Officer'"/>
+                                            </div>
+                                            <div style="font-size:11px; color:#666; margin-top:2px;">
+                                                Admissions Office
+                                            </div>
+                                            <div style="font-size:11px; color:#666;">
+                                                <t t-esc="o.env.company.name"/>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td style="width:10%;"></td>
+                                    <td style="width:45%; vertical-align:top; text-align:right;">
+                                        <!-- Approval Stamp -->
+                                        <div style="display:inline-block; border:3px solid #0f3460;
+                                                    border-radius:50%; width:90px; height:90px;
+                                                    text-align:center; padding-top:18px; color:#0f3460;">
+                                            <div style="font-size:8px; font-weight:700;
+                                                        text-transform:uppercase; letter-spacing:1px;">
+                                                Approved
+                                            </div>
+                                            <div style="font-size:16px; font-weight:700; margin:2px 0;">✓</div>
+                                            <div style="font-size:7.5px; color:#555;">
+                                                <t t-esc="o.review_date.strftime('%d/%m/%Y') if o.review_date else ''"/>
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+
+                        <!-- ══ FOOTER ══ -->
+                        <div style="background:#1a1a2e; color:rgba(255,255,255,0.7);
+                                    padding:14px 48px; margin:0 -24px -24px -24px;
+                                    font-size:10.5px; text-align:center; letter-spacing:0.3px;">
+                            <t t-if="o.env.company.phone">
+                                📞 &amp;nbsp;<t t-esc="o.env.company.phone"/> &amp;nbsp;|&amp;nbsp;
+                            </t>
+                            <t t-if="o.env.company.email">
+                                ✉ &amp;nbsp;<t t-esc="o.env.company.email"/> &amp;nbsp;|&amp;nbsp;
+                            </t>
+                            <t t-if="o.env.company.website">
+                                🌐 &amp;nbsp;<t t-esc="o.env.company.website"/>
+                            </t>
+                            <div style="margin-top:5px; font-size:9.5px; color:rgba(255,255,255,0.4);">
+                                This is a computer-generated letter and does not require a physical signature.
+                            </div>
+                        </div>
+
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+</odoo>

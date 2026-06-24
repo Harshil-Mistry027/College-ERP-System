@@ -1,0 +1,273 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<odoo>
+
+        <record id="view_hostel_building_form" model="ir.ui.view">
+            <field name="name">hostel.building.form</field>
+            <field name="model">hostel.building</field>
+            <field name="arch" type="xml">
+                <form string="Hostel Building">
+                    <sheet>
+                        <div class="oe_title">
+                            <h1><field name="name" placeholder="Building Name"/></h1>
+                        </div>
+                        <group>
+                            <group>
+                                <field name="hostel_type"/>
+                                <field name="total_rooms" readonly="1"/>
+                            </group>
+                            <group>
+                                <field name="warden_name"/>
+                                <field name="warden_phone"/>
+                            </group>
+                        </group>
+                        <notebook>
+                            <page string="Rooms">
+                                <field name="room_ids">
+                                    <list editable="bottom">
+                                        <field name="room_number"/>
+                                        <field name="floor"/>
+                                        <field name="room_type"/>
+                                        <field name="capacity"/>
+                                        <field name="occupancy" readonly="1"/>
+                                        <field name="available_beds" readonly="1"/>
+                                        <field name="monthly_rent"/>
+                                        <field name="status" widget="badge" decoration-success="status=='available'" decoration-danger="status=='full'" decoration-warning="status=='maintenance'"/>
+                                    </list>
+                                </field>
+                            </page>
+                        </notebook>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <record id="view_hostel_building_list" model="ir.ui.view">
+            <field name="name">hostel.building.list</field>
+            <field name="model">hostel.building</field>
+            <field name="arch" type="xml">
+                <list string="Hostel Buildings">
+                    <field name="name"/>
+                    <field name="hostel_type" widget="badge"/>
+                    <field name="warden_name"/>
+                    <field name="warden_phone"/>
+                    <field name="total_rooms"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="view_hostel_allotment_form" model="ir.ui.view">
+            <field name="name">hostel.allotment.form</field>
+            <field name="model">hostel.allotment</field>
+            <field name="arch" type="xml">
+                <form string="Room Allotment">
+                    <header>
+                        <button name="action_vacate" string="Mark Vacated" type="object" class="btn-danger" invisible="state != 'active'"/>
+                        <field name="state" widget="statusbar" statusbar_visible="active,vacated"/>
+                    </header>
+                    <sheet>
+                        <div class="oe_title">
+                            <h1><field name="display_name" readonly="1"/></h1>
+                        </div>
+                        <group>
+                            <group string="Allotment">
+                                <field name="student_id"/>
+                                <field name="room_id"/>
+                                <field name="building_id" readonly="1"/>
+                                <field name="monthly_rent" readonly="1"/>
+                            </group>
+                            <group string="Dates">
+                                <field name="allotment_date"/>
+                                <field name="vacate_date" readonly="1"/>
+                            </group>
+                        </group>
+                        <field name="remarks" placeholder="Remarks..."/>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <record id="view_hostel_allotment_list" model="ir.ui.view">
+            <field name="name">hostel.allotment.list</field>
+            <field name="model">hostel.allotment</field>
+            <field name="arch" type="xml">
+                <list string="Room Allotments" decoration-muted="state=='vacated'">
+                    <field name="student_id"/>
+                    <field name="building_id"/>
+                    <field name="room_id"/>
+                    <field name="allotment_date"/>
+                    <field name="monthly_rent"/>
+                    <field name="vacate_date"/>
+                    <field name="state" widget="badge" decoration-success="state=='active'" decoration-muted="state=='vacated'"/>
+                    <button name="action_vacate" string="Vacate" type="object" icon="fa-sign-out" invisible="state != 'active'"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="view_transport_route_form" model="ir.ui.view">
+            <field name="name">transport.route.form</field>
+            <field name="model">transport.route</field>
+            <field name="arch" type="xml">
+                <form string="Bus Route">
+                    <sheet>
+                        <div class="oe_title">
+                            <h1><field name="name" placeholder="Route Name"/></h1>
+                            <h3><field name="route_code" placeholder="Route Code"/></h3>
+                        </div>
+                        <group>
+                            <group string="Route Details">
+                                <field name="start_point"/>
+                                <field name="end_point"/>
+                                <field name="stops"/>
+                                <field name="departure_time" widget="float_time"/>
+                                <field name="arrival_time" widget="float_time"/>
+                            </group>
+                            <group string="Vehicle &amp; Driver">
+                                <field name="vehicle_no"/>
+                                <field name="capacity"/>
+                                <field name="driver_name"/>
+                                <field name="driver_phone"/>
+                                <field name="monthly_fee"/>
+                                <field name="student_count" readonly="1"/>
+                            </group>
+                        </group>
+                        <notebook>
+                            <page string="Students Allotted">
+                                <field name="allotment_ids">
+                                    <list>
+                                        <field name="student_id"/>
+                                        <field name="boarding_stop"/>
+                                        <field name="allotment_date"/>
+                                        <field name="state" widget="badge" decoration-success="state=='active'" decoration-muted="state=='inactive'"/>
+                                        <button name="action_deactivate" string="Remove" type="object" icon="fa-times" invisible="state != 'active'"/>
+                                    </list>
+                                </field>
+                            </page>
+                        </notebook>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <record id="view_transport_route_list" model="ir.ui.view">
+            <field name="name">transport.route.list</field>
+            <field name="model">transport.route</field>
+            <field name="arch" type="xml">
+                <list string="Bus Routes">
+                    <field name="name"/>
+                    <field name="route_code"/>
+                    <field name="start_point"/>
+                    <field name="end_point"/>
+                    <field name="vehicle_no"/>
+                    <field name="driver_name"/>
+                    <field name="driver_phone"/>
+                    <field name="capacity"/>
+                    <field name="student_count"/>
+                    <field name="monthly_fee"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="view_transport_allotment_form" model="ir.ui.view">
+            <field name="name">transport.allotment.form</field>
+            <field name="model">transport.allotment</field>
+            <field name="arch" type="xml">
+                <form string="Transport Allotment">
+                    <header>
+                        <button name="action_deactivate" string="Deactivate" type="object" class="btn-danger" invisible="state != 'active'"/>
+                        <field name="state" widget="statusbar" statusbar_visible="active,inactive"/>
+                    </header>
+                    <sheet>
+                        <div class="oe_title">
+                            <h1><field name="display_name" readonly="1"/></h1>
+                        </div>
+                        <group>
+                            <group>
+                                <field name="student_id"/>
+                                <field name="route_id"/>
+                                <field name="boarding_stop"/>
+                                <field name="monthly_fee" readonly="1"/>
+                            </group>
+                            <group>
+                                <field name="allotment_date"/>
+                                <field name="end_date" readonly="1"/>
+                            </group>
+                        </group>
+                        <field name="remarks" placeholder="Remarks..."/>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <record id="view_transport_allotment_list" model="ir.ui.view">
+            <field name="name">transport.allotment.list</field>
+            <field name="model">transport.allotment</field>
+            <field name="arch" type="xml">
+                <list string="Transport Allotments" decoration-muted="state=='inactive'">
+                    <field name="student_id"/>
+                    <field name="route_id"/>
+                    <field name="boarding_stop"/>
+                    <field name="allotment_date"/>
+                    <field name="monthly_fee"/>
+                    <field name="state" widget="badge" decoration-success="state=='active'" decoration-muted="state=='inactive'"/>
+                    <button name="action_deactivate" string="Remove" type="object" icon="fa-times" invisible="state != 'active'"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="action_hostel_buildings" model="ir.actions.act_window">
+            <field name="name">Hostel Buildings</field>
+            <field name="res_model">hostel.building</field>
+            <field name="view_mode">list,form</field>
+        </record>
+
+        <!-- Appears in Actions dropdown on the Hostel Buildings list view -->
+        <record id="action_generate_sample_hostels" model="ir.actions.server">
+            <field name="name">Generate Sample Hostels</field>
+            <field name="model_id" ref="model_hostel_building"/>
+            <field name="binding_model_id" ref="model_hostel_building"/>
+            <field name="binding_view_types">list</field>
+            <field name="state">code</field>
+            <field name="code">model.action_generate_sample_hostels()</field>
+        </record>
+
+        <record id="action_hostel_allotments" model="ir.actions.act_window">
+            <field name="name">Room Allotments</field>
+            <field name="res_model">hostel.allotment</field>
+            <field name="view_mode">list,form</field>
+        </record>
+
+        <record id="action_transport_routes" model="ir.actions.act_window">
+            <field name="name">Bus Routes</field>
+            <field name="res_model">transport.route</field>
+            <field name="view_mode">list,form</field>
+        </record>
+
+        <!-- Appears in Actions dropdown on the Bus Routes list view -->
+        <record id="action_generate_sample_routes" model="ir.actions.server">
+            <field name="name">Generate Demo Bus Routes</field>
+            <field name="model_id" ref="model_transport_route"/>
+            <field name="binding_model_id" ref="model_transport_route"/>
+            <field name="binding_view_types">list</field>
+            <field name="state">code</field>
+            <field name="code">action = model.action_generate_sample_routes()</field>
+        </record>
+
+        <record id="action_transport_allotments" model="ir.actions.act_window">
+            <field name="name">Student Transport</field>
+            <field name="res_model">transport.allotment</field>
+            <field name="view_mode">list,form</field>
+        </record>
+
+        <menuitem id="menu_hostel_root" name="Hostel" parent="menu_student_root" sequence="13"/>
+
+        <menuitem id="menu_hostel_buildings" name="Buildings &amp; Rooms" parent="menu_hostel_root" action="action_hostel_buildings" sequence="1"/>
+
+        <menuitem id="menu_hostel_allotments" name="Room Allotments" parent="menu_hostel_root" action="action_hostel_allotments" sequence="2"/>
+
+        <menuitem id="menu_transport_root" name="Transport" parent="menu_student_root" sequence="16"/>
+
+        <menuitem id="menu_transport_routes" name="Bus Routes" parent="menu_transport_root" action="action_transport_routes" sequence="1"/>
+
+        <menuitem id="menu_transport_allotments" name="Student Transport" parent="menu_transport_root" action="action_transport_allotments" sequence="2"/>
+
+</odoo>

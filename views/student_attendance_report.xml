@@ -1,0 +1,202 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo noupdate="0">
+    <!--Report Action-->
+    <record id="action_student_attendance_report" model="ir.actions.report">
+        <field name="name">Attendance Report</field>
+        <field name="model">student.student</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">student_management.attendance_report</field>
+        <field name="report_file">student_management.attendance_report</field>
+        <field name="print_report_name">'Attendance Report - %s' % (object.name)</field>
+        <field name="binding_model_id" ref="model_student_student"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="attendance_report">
+        <t t-call="web.basic_layout">
+            <t t-foreach="docs" t-as="doc">
+                <div class="page">
+
+                    <!-- HEADER -->
+                    <div style="border-bottom: 2px solid #4a4a8a; padding-bottom:10px; margin-bottom:16px;">
+                        <h2 style="color:#4a4a8a; margin:0;">Student Attendance Report</h2>
+                        <table style="width:100%; margin-top:8px; font-size:13px;">
+                            <tr>
+                                <td><strong>Student:</strong> <t t-esc="doc.name"/></td>
+                                <td><strong>Student ID:</strong> <t t-esc="doc.student_id"/></td>
+                                <td><strong>PEN Number:</strong> <t t-esc="doc.pen_number or ''"/></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Class:</strong> <t t-esc="doc.class_id.name if doc.class_id else ''"/></td>
+                                <td><strong>Department:</strong> <t t-esc="doc.department_id.name if doc.department_id else ''"/></td>
+                                <td><strong>Current Semester:</strong>
+                                    <t t-esc="'Semester ' + doc.current_semester if doc.current_semester else 'N/A'"/>
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+
+                    <!-- SEMESTER DATA -->
+                    <t t-set="sem_report" t-value="get_semester_report(doc)"/>
+
+                    <t t-foreach="sem_report" t-as="sem">
+
+                        <!-- SEMESTER HEADING -->
+                        <div style="background:#4a4a8a; color:white; padding:6px 10px; margin-top:20px; border-radius:4px;">
+                            <h3 style="margin:0; font-size:14px;">
+                                <t t-esc="sem['semester']"/>
+                                <t t-if="sem['is_current']"> (Current — Till Date)</t>
+                            </h3>
+                        </div>
+
+                        <!-- SUBJECT WISE TABLES -->
+                        <t t-foreach="sem['subjects']" t-as="subj">
+
+                            <div style="margin-top:14px;">
+                                <h4 style="color:#333; border-bottom:1px solid #ccc; padding-bottom:4px; font-size:13px; margin-bottom:6px;">
+                                    Subject: <t t-esc="subj['name']"/>
+                                    <span style="float:right; font-size:11px; color:#555;">
+                                        Present: <t t-esc="subj['present']"/> /
+                                        Total: <t t-esc="subj['total']"/> |
+                                        Attendance: <t t-esc="subj['percentage']"/>%
+                                    </span>
+                                </h4>
+
+                                <!-- LECTURE DATE TABLE -->
+                                <table class="table table-sm table-bordered" style="font-size:11px; width:100%;">
+                                    <thead style="background:#f0f0f0;">
+                                        <tr>
+                                            <th style="width:5%;">#</th>
+                                            <th style="width:20%;">Date</th>
+                                            <th style="width:15%;">Status</th>
+                                            <th style="width:60%;"></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <t t-foreach="subj['lectures']" t-as="lec">
+                                            <tr t-att-style="'background:#fff0f0;' if lec['status'] == 'absent' else ''">
+                                                <td><t t-esc="lec_index + 1"/></td>
+                                                <td><t t-esc="lec['date']"/></td>
+                                                <td>
+                                                    <t t-if="lec['status'] == 'present'">
+                                                        <span style="color:green; font-weight:600;">Present</span>
+                                                    </t>
+                                                    <t t-else="">
+                                                        <span style="color:red; font-weight:600;">Absent</span>
+                                                    </t>
+                                                </td>
+                                                <td></td>
+                                            </tr>
+                                        </t>
+                                    </tbody>
+                                    <!-- SUBJECT SUMMARY ROW -->
+                                    <tfoot style="background:#e8f4e8; font-weight:600; font-size:11px;">
+                                        <tr>
+                                            <td colspan="2">Subject Total</td>
+                                            <td>P: <t t-esc="subj['present']"/> | A: <t t-esc="subj['absent']"/> | Total: <t t-esc="subj['total']"/></td>
+                                            <td><t t-esc="subj['percentage']"/>% Attendance</td>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                            </div>
+
+                        </t>
+
+                        <!-- SEMESTER OVERALL SUMMARY -->
+                        <div style="margin-top:12px; background:#4a4a8a; color:white; padding:8px 12px; border-radius:4px; font-size:12px;">
+                            <strong><t t-esc="sem['semester']"/> Overall Summary</strong>
+                            <span style="float:right;">
+                                Total Lectures: <t t-esc="sem['total_lectures']"/> |
+                                Present: <t t-esc="sem['total_present']"/> |
+                                Absent: <t t-esc="sem['total_lectures'] - sem['total_present']"/> |
+                                <strong>Overall Attendance: <t t-esc="sem['overall_percentage']"/>%</strong>
+                            </span>
+                        </div>
+
+                    </t>
+
+                </div>
+            </t>
+        </t>
+    </template>
+
+    <!--
+    ══════════════════════════════════════════════════════════════════
+    FIX: Search view now uses `subject_semester` instead of `semester`
+    ──────────────────────────────────────────────────────────────────
+    WHY: `semester` on attendance_line is related from attendance_table,
+         which previously stored the CLASS semester (always odd for Year 1,3…).
+         `subject_semester` is computed from the SUBJECT itself (e.g. IT201 = Sem 2)
+         so it correctly identifies ALL semesters including 2, 4, 6, 8.
+    ══════════════════════════════════════════════════════════════════
+    -->
+    <record id="view_student_attendance_line_search" model="ir.ui.view">
+        <field name="name">student.attendance.line.search</field>
+        <field name="model">student.attendance.line</field>
+        <field name="priority">16</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="student_id"/>
+                <field name="class_id"/>
+                <field name="subject_id"/>
+                <field name="date"/>
+                <!-- FIX: search on subject_semester so all 8 semesters work -->
+                <field name="subject_semester" string="Semester"/>
+
+                <!-- FIX: filter on subject_semester (not semester) -->
+                <filter string="Semester 1" name="sem1" domain="[('subject_semester','=','1')]"/>
+                <filter string="Semester 2" name="sem2" domain="[('subject_semester','=','2')]"/>
+                <filter string="Semester 3" name="sem3" domain="[('subject_semester','=','3')]"/>
+                <filter string="Semester 4" name="sem4" domain="[('subject_semester','=','4')]"/>
+                <filter string="Semester 5" name="sem5" domain="[('subject_semester','=','5')]"/>
+                <filter string="Semester 6" name="sem6" domain="[('subject_semester','=','6')]"/>
+                <filter string="Semester 7" name="sem7" domain="[('subject_semester','=','7')]"/>
+                <filter string="Semester 8" name="sem8" domain="[('subject_semester','=','8')]"/>
+                <separator/>
+
+                <group expand="0" string="Group By">
+                    <filter name="group_by_student"  string="Student"  context="{'group_by':'student_id'}"/>
+                    <filter name="group_by_subject"  string="Subject"  context="{'group_by':'subject_id'}"/>
+                    <filter name="group_by_class"    string="Class"    context="{'group_by':'class_id'}"/>
+                    <filter name="group_by_month"    string="Month"    context="{'group_by':'date:month'}"/>
+                    <filter name="group_by_date"     string="Date"     context="{'group_by':'date'}"/>
+                    <!-- FIX: Group By subject_semester so Sem 2/4/6/8 appear as own groups -->
+                    <filter name="group_by_semester" string="Semester" context="{'group_by':'subject_semester'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_student_attendance_graph" model="ir.ui.view">
+        <field name="name">student.attendance.graph</field>
+        <field name="model">student.attendance.line</field>
+        <field name="arch" type="xml">
+            <graph string="Attendance Report" type="bar">
+                <field name="subject_id"/>
+                <field name="status"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="view_student_attendance_pivot" model="ir.ui.view">
+        <field name="name">student.attendance.pivot</field>
+        <field name="model">student.attendance.line</field>
+        <field name="arch" type="xml">
+            <pivot string="Attendance Analysis">
+                <field name="subject_id"      type="row"/>
+                <field name="student_id"      type="row"/>
+                <field name="status"          type="col"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="action_student_attendance_report_view" model="ir.actions.act_window">
+        <field name="name">Attendance Report</field>
+        <field name="res_model">student.attendance.line</field>
+        <field name="view_mode">list,graph,pivot</field>
+        <field name="search_view_id" ref="view_student_attendance_line_search"/>
+        <!-- FIX: default group_by uses subject_semester so report groups correctly -->
+        <field name="context">{'group_by': 'subject_id', 'search_default_filter_this_month': 1}</field>
+    </record>
+
+</odoo>
